@@ -69,11 +69,31 @@ export function fadeAt(fades, t) {
   return f;
 }
 
+// 2.5: the colour grade (Studio's director's plan): saturation, contrast and brightness as a canvas filter where
+// the browser has one, and a soft vignette that pulls the eye to the centre (drawn, so it works everywhere).
+const CAN_FILTER = typeof CanvasRenderingContext2D !== 'undefined' && 'filter' in CanvasRenderingContext2D.prototype;
+export const gradeFilter = (gr) => (gr ? `saturate(${gr.sat ?? 1}) contrast(${gr.con ?? 1}) brightness(${gr.bri ?? 1})` : 'none');
+const vigCache = new Map();
+export function drawVignette(g, W, H, amount) {
+  if (!(amount > 0)) return;
+  const key = `${W}x${H}x${amount}`;
+  let grd = vigCache.get(key);
+  if (!grd || grd.g !== g) {
+    const r = Math.hypot(W, H) / 2;
+    const v = g.createRadialGradient(W / 2, H * 0.46, r * 0.45, W / 2, H * 0.46, r);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${Math.min(0.6, amount * 1.6)})`);
+    grd = { g, v }; vigCache.set(key, grd);
+  }
+  g.fillStyle = grd.v; g.fillRect(0, 0, W, H);
+}
+
 // One output frame at time t into the 2D context g (W x H).
-export function composeFrame(engine, g, W, H, t, { captions = [], fades = [], log = null, captionStyle = 'classic', under = null } = {}) {
+export function composeFrame(engine, g, W, H, t, { captions = [], fades = [], log = null, captionStyle = 'classic', under = null, grade = null } = {}) {
   const shot = engine.renderAt(t);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (grade && CAN_FILTER && !grade.noFilter) g.filter = gradeFilter(grade);
   g.drawImage(engine.canvas, 0, 0, W, H);
+  if (grade) { if (CAN_FILTER) g.filter = 'none'; drawVignette(g, W, H, grade.vig); }
   const f = fadeAt(fades, t);
   if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, W, H); }
   under?.(g, t); // 2.2: what goes over the picture but under the captions (explainer cutaways)

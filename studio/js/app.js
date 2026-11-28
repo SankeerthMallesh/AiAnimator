@@ -13,6 +13,7 @@ import { REAL_VOICES, elevenScript, makeVoice, estSeconds } from './voice.js';
 import { FIELDS, ENDINGS, METRICS, parseCSV, learn, fmt, hookStyle } from './analytics.js';
 import { zip } from './zip.js';
 import { aiReady } from './ai.js';
+import { directorPlan, directorQC, concepts, titleIdeas, planMarkdown, hsl, MOODS_LIST } from './director.js';
 import { OUTFITS, ACCESSORIES, outfitLook } from '../../cartoon/js/maps.js';
 import { Pen, bodyFront, SKINS } from '../../cartoon/js/c3d/toon2d.js';
 
@@ -50,8 +51,8 @@ function needProject() {
 }
 function render() {
   sideProj();
-  const views = { dash, script, cast: castView, scenes: scenesView, voice: voiceView, qc: qcView, render: renderView, retention: retentionView, analytics: analyticsView };
-  const needs = ['script', 'scenes', 'voice', 'qc', 'render'];
+  const views = { dash, script, cast: castView, scenes: scenesView, director: directorView, voice: voiceView, qc: qcView, render: renderView, retention: retentionView, analytics: analyticsView };
+  const needs = ['script', 'scenes', 'director', 'voice', 'qc', 'render'];
   if (needs.includes(view) && !P()) return needProject();
   views[view]();
 }
@@ -367,6 +368,53 @@ function qcView() {
     <div class="card"><h3>Subtitles</h3>${r.subtitles.length ? r.subtitles.map((x) => `<div class="qi ${x.level}"><span class="d"></span><span>${esc(x.msg)}</span></div>`).join('') : '<div class="qi ok"><span class="d"></span><span>Subtitle timing looks right.</span></div>'}</div></div>`;
 }
 
+// ---------- director's plan (3D and Blocky modes; the stickman engine gets the same grammar) ----------
+function directorView() {
+  const p = P(), E = engineOf(p), cast = castOf(p), sc = p.scenes || [];
+  const d = p.director || {};
+  const pl = sc.length ? directorPlan(p, cast) : null, qc = pl ? directorQC(pl) : null, ti = titleIdeas(p);
+  const sw = (k, v) => `<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:28px;height:28px;border-radius:7px;background:${v};border:1px solid rgba(255,255,255,.18);flex:none"></span><span style="min-width:0"><b>${esc(k)}</b><div class="mute">${v} · S ${hsl(v).s}% · L ${hsl(v).l}%</div></span></div>`;
+  const lv = (x) => `<div class="qi ${x[0]}"><span class="d"></span><span>${esc(x[1])}</span></div>`;
+  main.innerHTML = `<div class="view"><div class="head"><div><span class="chip ${p.engine}">${esc(E.label)}</span><h1 style="margin-top:6px">Director's plan</h1><p>${pl ? esc(pl.preset.name) + ': ' + esc(pl.preset.look) + '. ' : ''}Every shot gets a lens, an angle and a camera move with a reason, plus the colour palette, lighting, expressions, interactions, voice, sound, editing and render settings (A-N).</p></div>
+    <div class="row">${pl ? `<label class="mute">Mood <select id="mood">${MOODS_LIST.map((m) => `<option ${m === pl.mood ? 'selected' : ''}>${m}</option>`).join('')}</select></label><button class="btn ghost" id="cpy">Copy plan</button><button class="btn" id="dl">Download plan</button>` : ''}</div></div>
+    ${E.id === 'stick' ? '<div class="note">This plan is built for the 3D and Blocky modes; the stickman engine uses the same camera and colour grammar.</div>' : ''}
+    <div class="card"><h2>A. Concept lab</h2><p class="mute">Five original concepts, each scored 0-5 on originality, first-second hook, visual appeal, story clarity, expression, camera and interaction opportunities and replay potential (40 in all). The score measures how an idea is built; it does not predict views.</p>
+      <div class="row" style="margin:8px 0"><button class="btn primary" id="gen">${d.concepts?.length ? 'Pitch five new concepts' : 'Pitch five concepts'}</button>${d.conceptsNote ? `<span class="mute">${esc(d.conceptsNote)}</span>` : ''}</div>
+      ${(d.concepts || []).map((c, i) => `<details ${i === 0 ? 'open' : ''}><summary><b>${c.score.total}/40</b> · ${esc(c.title)}${d.concept?.title === c.title ? ' <span class="chip ok">chosen</span>' : ''}</summary><p>${esc(c.logline)}</p><p class="mute">Hook: "${esc(c.hook)}" · First second: ${esc(c.firstShot)}</p><div class="scroll"><table>${c.score.rows.map((r) => `<tr><td>${esc(r[0])}</td><td><b>${r[1]}</b>/5</td><td class="mute">${esc(r[2])}</td></tr>`).join('')}</table></div><button class="btn small" data-use="${i}">Use this concept</button></details>`).join('')}</div>
+    ${!pl ? '<div class="empty"><h3>No scenes yet</h3><p>Write and approve the script, then plan the scenes: the director\'s plan is built from them.</p></div>' : `
+    <div class="card"><h2>B. Hook</h2><p>"${esc(lines(p)[0] || '')}"</p><p class="mute">Hook rubric ${scoreHook(lines(p)[0] || '', lines(p).join(' ')).total}/25 · first shot: ${pl.shots[0].lens} mm ${esc(pl.shots[0].angle)}, ${esc(pl.shots[0].move)} · ${esc(pl.shots[0].sound.accent)}</p></div>
+    <div class="card"><h2>C-G. Shots: narration, camera, expressions, objects</h2><div class="scroll" style="max-height:520px"><table><tr><th>#</th><th>Time</th><th>Narration · beat</th><th>Lens · angle</th><th>Move · easing</th><th>Expression</th><th>Interaction</th><th>Place · light</th></tr>${pl.shots.map((s) => `<tr><td>${s.n}</td><td>${s.start}-${s.end}s</td><td>"${esc(s.narration)}"<div class="mute">${s.beat}</div></td><td><b>${s.lens} mm</b> ${esc(s.angle)}<div class="mute">${esc(s.why)}</div></td><td>${esc(s.move)}<div class="mute">${esc(s.ease)}: ${esc(s.arc)}</div></td><td><b>${s.expression.emotion}</b><div class="mute">eyes ${esc(s.expression.eyes)}; brows ${esc(s.expression.brows)}; mouth ${esc(s.expression.mouth)}; head ${esc(s.expression.head)}; ${esc(s.expression.posture)}; hands ${esc(s.expression.hands)}; anticipation ${esc(s.expression.anticipation)}; hold ${s.expression.hold}; ${esc(s.expression.into)}</div></td><td>${esc(s.actor)}: ${esc(s.steps.map((x) => x.action).join(' → '))}</td><td>${esc(s.place)}<div class="mute">${esc(s.light)}</div></td></tr>`).join('')}</table></div></div>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px">
+      <div class="card"><h2>H. Colour grade · ${esc(pl.mood)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">${Object.entries(pl.color.palette).map(([k, v]) => sw(k, v)).join('')}</div>${pl.color.checks.map(([ok, m]) => lv([ok ? 'ok' : 'warn', m])).join('')}<ul>${pl.color.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      <div class="card"><h2>I. Lighting &amp; shadows</h2><table>${Object.entries(pl.lighting).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table><p class="mute">Faces: ${esc(pl.preset.face)}. Motion: ${esc(pl.preset.motion)}.</p></div>
+      <div class="card"><h2>J. Voice</h2><p>${esc(pl.voice.type)} · pitch ${esc(pl.voice.pitch)} · ${esc(pl.voice.texture)} · about ${pl.voice.wpm} words a minute</p><p class="mute">${esc(pl.voice.pronunciation)}. ${esc(pl.voice.rhythm)}.</p><div style="display:flex;align-items:flex-end;gap:3px;height:60px;margin-top:6px" aria-label="Energy per shot">${pl.shots.map((s) => `<span title="Shot ${s.n}: ${s.voice.energy}/10, ${esc(s.voice.note)}" style="flex:1;height:${s.voice.energy * 10}%;background:var(--red,#ff2d47);border-radius:3px 3px 0 0;opacity:${0.4 + s.voice.energy / 17}"></span>`).join('')}</div><p class="mute">Energy per shot (hover for the note).</p></div>
+      <div class="card"><h2>K. Sound &amp; music</h2><p>${esc(pl.music.bed)}</p><p class="mute">${esc(pl.music.levels)}</p><ul>${pl.music.cues.map((x) => `<li>${esc(x)}</li>`).join('')}${pl.shots.map((s) => `<li>Shot ${s.n}: ${esc(s.sound.ambience)}${s.sound.foley.length ? ' · ' + esc(s.sound.foley.join(', ')) : ''}${s.sound.accent ? ' · <b>' + esc(s.sound.accent) + '</b>' : ''}</li>`).join('')}</ul></div>
+      <div class="card"><h2>L. Editing</h2><ul>${pl.editing.map((x) => `<li>${esc(x)}</li>`).join('')}${pl.shots.map((s) => `<li>After shot ${s.n}: ${esc(s.cut)}</li>`).join('')}</ul></div>
+      <div class="card"><h2>M. Render &amp; quality control</h2><p><b>Final:</b> ${esc(pl.render.final)}</p><p><b>Preview first:</b> ${esc(pl.render.preview)}</p><p class="mute">The Loomy renderer applies this grade when you send the script from Preview &amp; render: saturation ×${pl.color.grade.sat}, contrast ×${pl.color.grade.con}, brightness ×${pl.color.grade.bri}, vignette ${Math.round(pl.color.grade.vig * 100)}%.</p>${qc.items.map(lv).join('')}<h3 style="margin-top:10px">Check in the preview</h3>${qc.preview.map((x, i) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" data-pv="${i}" ${d.preview?.[i] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
+      <div class="card"><h2>N. Titles</h2><table>${ti.list.map((t) => `<tr><td>${t.title === ti.recommended ? '<b>★ ' + esc(t.title) + '</b>' : esc(t.title)}</td><td class="mute">${t.score}/25 · ${t.chars} chars</td><td><button class="btn small ghost" data-title="${esc(t.title)}">Use</button></td></tr>`).join('')}</table><p class="mute">Recommended: the best hook-rubric score under 60 characters.</p></div>
+    </div>`}</div>`;
+  const save = (patch) => S.updateProject(p, { director: { ...(p.director || {}), ...patch } });
+  $('#gen').onclick = (e) => busy(e.currentTarget, 'Pitching…', async () => {
+    const r = await concepts(E.id, p.idea || p.title);
+    save({ concepts: r.list, conceptsNote: r.source === 'ai' ? '' : r.source === 'local' ? 'Made with Loomy\'s own concept templates.' : 'The AI writer was unavailable, so these come from Loomy\'s own concept templates.' });
+    directorView();
+  });
+  $$('[data-use]').forEach((b) => b.onclick = () => {
+    const c = d.concepts[b.dataset.use];
+    if (p.approved?.script && !confirm('The script is already approved. Use this concept as the new idea? Write the script again afterwards.')) return;
+    S.updateProject(p, { idea: `${c.logline} Hook: ${c.hook}`, title: c.title.slice(0, 70), director: { ...d, concept: c } });
+    toast('Concept chosen. Next: write the script from it.'); go('script');
+  });
+  $('#mood')?.addEventListener('change', (e) => { save({ mood: e.target.value }); directorView(); });
+  $$('[data-pv]').forEach((cb) => cb.onchange = () => { const pv = [...(d.preview || [])]; pv[cb.dataset.pv] = cb.checked; save({ preview: pv }); if (pv.filter(Boolean).length === qc.preview.length) S.updateProject(p, { previewed: p.previewed || Date.now() }); });
+  $$('[data-title]').forEach((b) => b.onclick = () => { S.updateProject(p, { title: b.dataset.title }); toast('Title set.'); directorView(); });
+  if (pl) {
+    const md = () => planMarkdown(P(), directorPlan(P(), cast), titleIdeas(P()), directorQC(directorPlan(P(), cast)));
+    $('#cpy').onclick = () => copy(md(), 'Plan copied');
+    $('#dl').onclick = () => download(`${slug(p.title)}-directors-plan.md`, md(), 'text/markdown');
+  }
+}
+
 // ---------- preview & render ----------
 let playing = null;
 function renderView() {
@@ -406,7 +454,7 @@ function renderView() {
 function handoff(p, E) {
   const cast = E.id === 'stick' ? castOf(p).map((c, i) => ({ id: ['a', 'b', 'c', 'd'][i], name: c.name, color: c.color, hat: c.hat || 'hair', hair: c.hair, outfit: c.outfit, acc: c.acc || [] })) : [];
   const text = lines(p).join(' ');
-  try { sessionStorage.setItem('loomy.studio.handoff', JSON.stringify({ tool: E.renderTab, title: p.title, text, cast, at: Date.now() })); } catch { toast('This browser blocked the hand-over storage.', true); return; }
+  try { sessionStorage.setItem('loomy.studio.handoff', JSON.stringify({ tool: E.renderTab, title: p.title, text, cast, grade: p.scenes?.length ? directorPlan(p, castOf(p)).color.grade : null, at: Date.now() })); } catch { toast('This browser blocked the hand-over storage.', true); return; }
   S.updateProject(p, { handedAt: Date.now() });
   let embedded = false; try { embedded = window.top !== window; } catch { embedded = true; }
   if (embedded) window.parent.postMessage({ loomy: 'studio-render', tool: E.renderTab }, location.origin);
@@ -419,7 +467,8 @@ async function exportPackage(p) {
   const md = [`# ${p.title}`, `Engine: ${E.label} · renders in Loomy ${E.renderLabel} · ${sc.length} scenes · ${Math.round(sc.reduce((a, s) => a + Number(s.duration), 0))} s · 1080×1920, 9:16`, '', '## Narration', ...lines(p).map((l, i) => `${i + 1}. ${l}`), '', '## Characters', ...(cast.length ? cast.map((c) => `- **${c.name}** (${c.id}): ${sheet(c)}. Personality: ${c.personality || '-'}. Voice: ${c.voice || '-'}`) : ['- none']),
     '', '## Scenes', ...sc.flatMap((s, i) => { const pl = decompose(s, E.id, cast, ''); return [`### Scene ${i + 1} (${s.duration} s): "${s.narration}"`, `- What we see: ${s.description}`, `- Characters: ${(s.characters || []).join(', ') || '-'} · positions: ${s.positions} · expressions: ${s.expressions}`, `- Movement: ${s.movement}`, `- Environment: ${s.background} · lighting: ${s.lighting}`, `- Camera: ${s.shot}, ${s.move} (${s.reason})`, `- Sound: ${s.sfx || '-'}`, `- Actions: ${summary(pl)}`, ...pl.steps.map((x) => `  - ${x.start}-${x.end}s **${x.action}**: body ${x.body}; head ${x.head}; eyes ${x.eyes}; face ${x.face}; arms ${x.arms}; hands ${x.hands}; legs ${x.legs}; object ${x.object || '-'}; camera ${x.camera}; sound ${x.sfx || '-'}; then ${x.transition}`), `- Image prompt: ${s.imagePrompt}`, `- Animation prompt: ${s.animPrompt}`, '']; }),
     '## Editing', ...E.editing.map((x) => `- ${x}`), `- Music: ${E.music}`, '', '## Checklist', ...pipeline(p).map(([n, d]) => `- [${d ? 'x' : ' '}] ${n}`), '', '## Quality check', ...r.scenes.flatMap((s, i) => s.items.filter((x) => x.level !== 'ok' && x.level !== 'info').map((x) => `- Scene ${i + 1}: ${x.msg}`))].join('\n');
-  const files = [{ name: `${name}/production.md`, data: md }, { name: `${name}/scenes.json`, data: JSON.stringify({ engine: E.id, title: p.title, scenes: sc.map((s, i) => ({ ...s, actions: decompose(s, E.id, cast, '').steps })), characters: cast }, null, 1) }, { name: `${name}/narration-elevenlabs.txt`, data: elevenScript(lines(p)) }, { name: `${name}/narration-plain.txt`, data: lines(p).join('\n\n') }, { name: `${name}/prompts.txt`, data: sc.map((s, i) => `SCENE ${i + 1}\nIMAGE: ${s.imagePrompt}\nANIMATION: ${s.animPrompt}`).join('\n\n') }];
+  const dp = sc.length ? directorPlan(p, cast) : null;
+  const files = [{ name: `${name}/production.md`, data: md }, ...(dp ? [{ name: `${name}/directors-plan.md`, data: planMarkdown(p, dp, titleIdeas(p), directorQC(dp)) }] : []), { name: `${name}/scenes.json`, data: JSON.stringify({ engine: E.id, title: p.title, scenes: sc.map((s, i) => ({ ...s, actions: decompose(s, E.id, cast, '').steps })), characters: cast }, null, 1) }, { name: `${name}/narration-elevenlabs.txt`, data: elevenScript(lines(p)) }, { name: `${name}/narration-plain.txt`, data: lines(p).join('\n\n') }, { name: `${name}/prompts.txt`, data: sc.map((s, i) => `SCENE ${i + 1}\nIMAGE: ${s.imagePrompt}\nANIMATION: ${s.animPrompt}`).join('\n\n') }];
   if (p.subs?.length) files.push({ name: `${name}/subtitles.srt`, data: toSRT(p.subs) }, { name: `${name}/subtitles.vtt`, data: toVTT(p.subs) }, { name: `${name}/subtitles.ass`, data: toASS(p.subs, { karaoke: p.subsTimed === 'voice', style: p.subStyle }) });
   if (p.voice) { const b = await S.audioGet(p.id).catch(() => null); if (b) files.push({ name: `${name}/voiceover.wav`, data: new Uint8Array(await b.arrayBuffer()) }); }
   for (const c of cast) if (c.ref) files.push({ name: `${name}/characters/${slug(c.name)}.jpg`, data: Uint8Array.from(atob(c.ref.split(',')[1]), (x) => x.charCodeAt(0)) });
@@ -461,5 +510,5 @@ function analyticsView() {
 // ---------- start ----------
 aiReady();
 const first = new URLSearchParams(location.search).get('view');
-go(first && ['dash', 'script', 'cast', 'scenes', 'voice', 'qc', 'render', 'retention', 'analytics'].includes(first) ? first : 'dash');
+go(first && ['dash', 'script', 'cast', 'scenes', 'director', 'voice', 'qc', 'render', 'retention', 'analytics'].includes(first) ? first : 'dash');
 window.loomyBusy = () => !!playing;

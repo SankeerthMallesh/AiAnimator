@@ -9,6 +9,16 @@ import { isPhone } from '../../shared/busy.js';
 import { hookFx } from '../../shared/hooks.js';
 import { teaserIndex, withTeaser, headlineText, drawHeadline, drawCutFlash, drawChapterCard, chapterAt, TEASE } from '../../shared/hooks.js';
 
+// 2.5: each mode's own colour grade (3D: film-like; Blocky: brighter, cleaner block faces). A script sent from
+// Studio carries its director's plan grade, which replaces the default for that render.
+export const GRADES = { '3d': { sat: 1.08, con: 1.07, bri: 1.0, vig: 0.24 }, blocky: { sat: 1.16, con: 1.05, bri: 1.03, vig: 0.18 } };
+export function gradeFor(kind) {
+  let g = null;
+  try { g = JSON.parse(sessionStorage.getItem('loomy.studio.grade') || 'null'); } catch { g = null; }
+  const ok = g && [g.sat, g.con, g.bri, g.vig].every((x) => Number.isFinite(x) && x >= 0 && x <= 2);
+  return { ...(ok ? g : GRADES[kind] || GRADES['3d']) };
+}
+
 export class DrawnRenderer {
   constructor(canvas, { timeline, script, kind = '3d', W, H, perf = {}, captions = true, hooks = true }) {
     this.canvas = canvas; this.W = W; this.H = H;
@@ -23,6 +33,8 @@ export class DrawnRenderer {
     this.explains = planExplains(timeline.scenes); // 2.2: diagram cutaways for the lines that explain something
     // 2.3: a phone gets the light engine settings (no MSAA, small shadows, fewer AO samples)
     if (isPhone()) perf = { msaa: 0, shadowMax: 1024, aoSamples: 6, ...perf };
+    this.grade = gradeFor(kind);
+    if (isPhone()) this.grade.noFilter = true; // phones keep the vignette; the filter pass costs too much there
     this.ready = this.init(timeline, script, perf);
   }
 
@@ -53,7 +65,7 @@ export class DrawnRenderer {
   drawFrame(t) {
     if (!this.engine) return;
     const under = (g, tt) => { hookFx(g, this.W, this.H, tt); const ex = explainAt(this.explains, tt); if (ex) drawExplain(g, this.W, this.H, ex, tt); };
-    composeFrame(this.engine, this.g, this.W, this.H, t, { captions: this.showCaptions ? this.captions : [], captionStyle: this.captionStyle, under });
+    composeFrame(this.engine, this.g, this.W, this.H, t, { captions: this.showCaptions ? this.captions : [], captionStyle: this.captionStyle, under, grade: this.grade });
     if (this.teaser >= 0) drawCutFlash(this.g, this.W, this.H, t);
     // Blocky captions sit at 23 % of the height, so its headline sits higher.
     drawHeadline(this.g, this.W, this.H, t, this.headline, { top: this.kind === 'blocky' ? 0.09 : 0.14 });

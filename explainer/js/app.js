@@ -1059,6 +1059,7 @@ function takeStudioHandoff() {
   $('#ownScript').value = String(h.text || '').slice(0, 20000);
   $('#topic').value = String(h.title || '').slice(0, 200);
   studioCast = Array.isArray(h.cast) && h.cast.length ? h.cast.slice(0, 4) : null;
+  try { if (h.grade) sessionStorage.setItem('loomy.studio.grade', JSON.stringify(h.grade)); else sessionStorage.removeItem('loomy.studio.grade'); } catch { /* private mode */ }
   toast(`Script from Studio loaded (${String(h.text || '').split(/\s+/).length} words${studioCast ? `, ${studioCast.length} characters` : ''}). Check it, then press the make button.`, false, 9000);
 }
 window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.loomy === 'studio') takeStudioHandoff(); });

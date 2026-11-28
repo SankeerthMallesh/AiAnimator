@@ -333,6 +333,24 @@ Tests: v22-visuals (unit).
   The brand names asked for (a block game, a 3D explainer channel) are not used, per the rules below.
   Tests: tools/tests/studiocheck.cjs (one production per engine), unit v23-phone, v24-studio.
 
+## Loomy 2.5 (2026-11-28: the Director, 3D and Blocky modes)
+
+- `studio/js/director.js`: separate presets for Cinematic 3D and Cinematic Blocky (lens bias, light rig, face and
+  motion style, voice, music, grade). `directorPlan(p)` gives every shot a beat, lens, angle, move, easing and a
+  reason (never the same lens and angle twice in a row), an expression spec (eyes, brows, mouth, head, posture,
+  hands, anticipation, hold, transition; Blocky uses decal faces), the interaction steps from actions.js, sound,
+  voice energy and the cut. `colorPlan` = HEX palette per mode and mood, measured (average saturation, WCAG
+  subject contrast, shadow and highlight lightness). `directorQC` checks what the plan can check and lists what
+  only the preview can (clipping, flicker, floating). `concepts` = 5 AI concepts (local templates as fallback)
+  scored on 8 criteria; `titleIdeas` = 5 titles, one recommended. `planMarkdown` = sections A-N.
+- Studio: a "Director's plan" page (nav 4), the plan goes into the package (`directors-plan.md`), and the
+  hand-over carries the grade. The 3D/Blocky renderer (`film.js composeFrame` + `drawn.js`) now applies a
+  per-mode grade (canvas filter where supported, drawn vignette everywhere; phones skip the filter pass); a
+  Studio hand-over replaces it via sessionStorage `loomy.studio.grade`.
+- Honest limits: lenses, light rigs and expression timelines are the director's plan; the code-drawn renderers
+  keep their own cameras and rigs. Only the colour grade is applied to the pixels automatically.
+- Tests: v25-director (7). 338 unit tests pass.
+
 ## Remaining work
 
 - Not checked from the sandbox: the live site itself (its host is blocked here) and a real 10-15 min

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Loomy">
 <meta name="theme-color" content="#070708">
-<meta name="description" content="Loomy 2.4: make cartoon, 3D and blocky videos from a prompt, shorts or long form, with hooks, narration, music and captions. Free, in your browser.">
+<meta name="description" content="Loomy 2.5: make cartoon, 3D and blocky videos from a prompt, shorts or long form, with hooks, narration, music and captions. Free, in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF5A6B'/%3E%3Cstop offset='1' stop-color='%23D90F2B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='11' r='4.5' fill='%23fff'/%3E%3Cpath d='M16 15.5v7M11 18.5h10M16 22.5l-3.5 5M16 22.5l3.5 5' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,7 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A6B"/><stop offset=".55" stop-color="#FF2D47"/><stop offset="1" stop-color="#D90F2B"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><circle cx="16" cy="11" r="4.5" fill="#fff"/><path d="M16 15.5v7M11 18.5h10M16 22.5l-3.5 5M16 22.5l3.5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
-    <span>Loomy</span><button type="button" class="ver" id="verBtn" title="What's new in Loomy 2.4" aria-haspopup="dialog">2.4</button>
+    <span>Loomy</span><button type="button" class="ver" id="verBtn" title="What's new in Loomy 2.5" aria-haspopup="dialog">2.5</button>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-studio" data-view="studio" aria-controls="view-studio"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M13 5l-2 4M18 5l-2 4"/></svg><span>Studio</span></button>
@@ -145,8 +145,15 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
 <main class="views" id="views"></main>
 <div class="news" id="news" role="dialog" aria-modal="true" aria-labelledby="newsTitle" hidden>
   <div class="news-card">
-    <h2 id="newsTitle">What's new in Loomy 2.4</h2>
-    <p class="sub">Studio: a production studio with three separate engines.</p>
+    <h2 id="newsTitle">What's new in Loomy 2.5</h2>
+    <p class="sub">Studio's Director: a film director's plan for 3D and Blocky.</p>
+    <ul>
+      <li><span><b>Director's plan.</b> Every shot gets a lens (24-100 mm), an angle and a camera move with its easing curve, each with the reason it was chosen. 3D and Blocky have their own presets and never mix.</span></li>
+      <li><span><b>Colour you can measure.</b> A palette with HEX values for each mood, with saturation and subject-contrast targets checked, and a real colour grade and vignette applied when 3D and Blocky render.</span></li>
+      <li><span><b>Expressions, sound and editing.</b> Eyes, brows, mouth, head, posture and hands for every beat; voice energy per line; ambience, foley, music levels and the silence before the reveal; where to cut and why.</span></li>
+      <li><span><b>Concept lab and titles.</b> Five original concepts scored on eight criteria, and five titles with one recommended. The scores show how an idea is built, not how many views it will get.</span></li>
+    </ul>
+    <p class="sub">New in 2.4: a production studio with three separate engines.</p>
     <ul>
       <li><span><b>Three engines, never mixed.</b> 2.5D Stickman Explainers (renders in Cartoons), Blocky Storyteller for "In this town…" stories (renders in Blocky) and Full 3D Explainers (renders in 3D), each with its own writer, characters, places, camera language and editing advice.</span></li>
       <li><span><b>Script to action.</b> Every sentence becomes a scene with its exact words, and every verb becomes animation steps: look, reach, grip, lift, react, with body, hands, eyes, face, the object's response, camera and sound for each.</span></li>
@@ -245,7 +252,7 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="account.js?v=202611250241"></script>
+<script src="account.js?v=202611281634"></script>
 <script>
 (() => {
   const SECTIONS = {
@@ -345,13 +352,13 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
   // What's new: once per browser for each version, and from the version badge.
   const news = document.getElementById('news');
   const openNews = () => { news.hidden = false; document.getElementById('newsOk').focus(); };
-  const closeNews = () => { news.hidden = true; try { localStorage.setItem('loomy-news', '2.4'); } catch { /* private mode */ } };
+  const closeNews = () => { news.hidden = true; try { localStorage.setItem('loomy-news', '2.5'); } catch { /* private mode */ } };
   document.getElementById('verBtn').addEventListener('click', openNews);
   document.getElementById('newsOk').addEventListener('click', closeNews);
   news.addEventListener('click', (e) => { if (e.target === news) closeNews(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !news.hidden) closeNews(); });
   let seen = null; try { seen = localStorage.getItem('loomy-news'); } catch { /* private mode */ }
-  if (seen !== '2.4' && !/[?&]test=1/.test(location.search) && !navigator.webdriver) setTimeout(openNews, 600);
+  if (seen !== '2.5' && !/[?&]test=1/.test(location.search) && !navigator.webdriver) setTimeout(openNews, 600);
   addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
     if (h.startsWith('board:')) { boot(); return; }
