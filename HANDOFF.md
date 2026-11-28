@@ -351,6 +351,18 @@ Tests: v22-visuals (unit).
   keep their own cameras and rigs. Only the colour grade is applied to the pixels automatically.
 - Tests: v25-director (7). 338 unit tests pass.
 
+## Loomy 2.6 (2026-11-28: era music for history)
+
+- `shared/eramusic.js`: `eraOf(text)` (medieval, jazz, greek, roman, choir, or null) and `synthEra(era, seconds,
+  seed)`, all synthesized offline in the browser: Karplus-Strong lute/lyre, recorder and aulos winds, hurdy-gurdy
+  drone, tabor/frame/war drums, brass fanfares, walking bass + swing ride + brushes + piano comp + muted trumpet,
+  formant "ah/ooh" choir voices with organ and a 5.5 s cathedral reverb. 20 s renders in 2-5 s.
+- Score menu (Cartoons, 3D, Blocky): new default `auto` = era music when the script matches an era, otherwise
+  Curious (the old default). The five eras can also be picked by hand. Music level is still set by the mixer
+  (17.5 dB under the voice), so the eras' own levels do not matter.
+- Studio's director's plan names the era track. Tests: v26-eramusic (3). 341 unit tests pass.
+- Other history (e.g. 1700s-1800s, the American Revolution) has no era style yet and keeps the usual score.
+
 ## Remaining work
 
 - Not checked from the sandbox: the live site itself (its host is blocked here) and a real 10-15 min

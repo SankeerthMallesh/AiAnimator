@@ -149,7 +149,7 @@ function initComposer() {
     if (h) h.textContent = 'In this town…';
     if (lede) lede.textContent = 'Give it one strange rule. Loomy writes an "In this town" story with a hero, rising stakes and an odd twist that changes what the rule means, builds every shot in a blocky town, narrates it with captions and hands you an MP4.';
   }
-  fillSelect($('#mood'), Object.entries(MOODS).map(([k, m]) => [k, m.label]), 'curious');
+  fillSelect($('#mood'), Object.entries(MOODS).map(([k, m]) => [k, m.label]), 'auto');
   fillSelect($('#pace'), Object.entries(PACES).map(([k, p]) => [k, p.label]), 'normal');
   $('#quality').value = String(settings.quality || '1080');
   $('#fps').value = String(settings.fps || 30);

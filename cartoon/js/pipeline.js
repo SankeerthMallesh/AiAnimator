@@ -19,6 +19,7 @@ import { FORMATS, PACES, MOODS, formatOf } from './presets.js';
 import { TownRenderer, townShots } from './town.js';
 import { markTownWeak } from './gpu.js';
 import { filmScore, cueSheet, scoreSections } from '../../shared/filmsound.js';
+import { eraOf, synthEra } from '../../shared/eramusic.js';
 import { characterOf, characterDelivery, characterLine, realVoiceFor, expressionOf } from '../../shared/voicechars.js';
 // How long the voice waits for the fact-check before reading (big upgrade): Fast reads straight away and
 // re-records only lines the check changes.
@@ -404,7 +405,11 @@ export class Pipeline {
     this.h.step('sound', 'active');
     const scenes = p.script.scenes;
     p.timeline = buildTimeline(scenes, scenes.map(s => p.voices.get(s.id)?.data || null), { wps: this.pace.wps, endPad: this.demo ? 0.9 : 0.7 });
-    const mood = p.options.mood || 'curious';
+    // 2.6: Auto -> era music for a history script (medieval, jazz age, Greek, Roman, church), else Curious
+    const chosen = p.options.mood || 'auto';
+    const era = MOODS[chosen]?.era || (MOODS[chosen]?.auto || !MOODS[chosen] ? eraOf(`${p.topic || ''} ${p.script.title || ''} ${scenes.map(s => s.narration).join(' ')}`) : null);
+    const mood = era ? `era-${era}` : (MOODS[chosen] && !MOODS[chosen].auto ? chosen : 'curious');
+    p.musicEra = era;
     // Test switches: ?stem=voice|music renders only that part (same master gain as the full mix),
     // ?musicseed= fixes the score so two renders share it.
     const q = new URLSearchParams(location.search), stem = /^(voice|music)$/.test(q.get('stem') || '') ? q.get('stem') : null;
@@ -417,6 +422,7 @@ export class Pipeline {
     const musicKey = `${mood}|${p.musicSeed}|${Math.ceil(p.timeline.total)}|${p.userMusic ? p.userMusic.duration : ''}|${sections ? JSON.stringify(sections.map(x => [x.kind, x.start.toFixed(1)])) : ''}`;
     if (p.musicKey !== musicKey) {
       p.music = p.userMusic || (mood === 'none' ? null
+        : era ? await synthEra(era, p.timeline.total, p.musicSeed)
         : sections ? await filmScore(p.timeline.total, { mood: MOODS[mood], sections, seed: p.musicSeed })
           : await synthMusic(mood, p.timeline.total, (p.musicSeed ||= Math.floor(Math.random() * 1e9))));
       p.musicKey = musicKey;

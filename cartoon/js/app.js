@@ -113,7 +113,7 @@ const LONG_STARTS = [
 function initComposer() {
   initLongStarts(LONG_STARTS);
   fillSelect($('#duration'), LENGTHS.map(([v, l]) => [v, l]), 60); // the reference Shorts run about a minute
-  fillSelect($('#mood'), Object.entries(MOODS).map(([k, m]) => [k, m.label]), 'curious');
+  fillSelect($('#mood'), Object.entries(MOODS).map(([k, m]) => [k, m.label]), 'auto');
   fillSelect($('#pace'), Object.entries(PACES).map(([k, p]) => [k, p.label]), 'normal');
   $('#quality').value = String(settings.quality || '1080');
   $('#fps').value = String(settings.fps || 30);

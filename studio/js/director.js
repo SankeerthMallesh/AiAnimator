@@ -7,6 +7,7 @@ import { words, content } from './util.js';
 import { decompose } from './actions.js';
 import { scoreHook } from './story.js';
 import { askJSON } from './ai.js';
+import { eraOf, ERAS } from '../../shared/eramusic.js';
 
 // ---------- presets ----------
 const LENS = {
@@ -222,7 +223,7 @@ export function directorPlan(p, cast = []) {
     mode, preset: pr, mood, color, shots, total: +t.toFixed(1),
     lighting: pr.rig,
     voice: { ...pr.voice, pronunciation: 'proper nouns and numbers said slowly and clearly; dates as people say them ("seventeen seventy-five")', rhythm: 'short lines, a breath at each full stop, never the same intensity twice in a row', curve: shots.map((s) => s.voice.energy) },
-    music: { bed: pr.music, levels: 'narration peaks around -6 dBFS; music 18-20 dB under the voice; foley 8-12 dB under the voice; one full silence before the reveal', cues: shots.filter((s) => s.beat === 'reveal' || s.n === 1 || s.beat === 'ending').map((s) => `${s.start}s ${s.beat === 'reveal' ? 'riser cuts out, hit' : s.n === 1 ? 'cold open: hit on frame 1, bed fades in under the hook' : 'resolve chord, tail rings out'}`) },
+    music: { bed: eraOf(`${p.title} ${text}`) ? `${ERAS[eraOf(`${p.title} ${text}`)].label.replace('History: ', '')}: era music the renderer plays automatically for this history topic` : pr.music, levels: 'narration peaks around -6 dBFS; music 18-20 dB under the voice; foley 8-12 dB under the voice; one full silence before the reveal', cues: shots.filter((s) => s.beat === 'reveal' || s.n === 1 || s.beat === 'ending').map((s) => `${s.start}s ${s.beat === 'reveal' ? 'riser cuts out, hit' : s.n === 1 ? 'cold open: hit on frame 1, bed fades in under the hook' : 'resolve chord, tail rings out'}`) },
     editing: [`${shots.length} shots, average ${(t / Math.max(1, shots.length)).toFixed(1)} s (aim 1.5-3.5 s; holds only on reveals and the ending).`, 'First frame shows the most interesting picture; no title card, no intro.', 'Every object interaction gets an insert (100 mm in 3D, 85 mm in Blocky).', 'Reaction cuts after every surprise; match cuts when two shots share an object.', 'Sound leads picture by 2-4 frames on place changes.'],
     render: { final: '1080×1920 (9:16), 30 fps, H.264 MP4, AAC 48 kHz', preview: 'First render the 720p preview (Quality: 720p · fastest) and watch it all the way through. Fix the shots the QC list flags, then render 1080p.', grade: color.grade },
   };

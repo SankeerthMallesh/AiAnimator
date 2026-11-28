@@ -134,7 +134,7 @@ export function reviewVideo({ script = {}, timeline = null, options = {}, settin
     let s = 60; const tips = [];
     if (settings.ttsEngine === 'none') { s -= 40; tips.push('Turn the narrator on: silent videos lose most viewers.'); }
     if (options.mood && options.mood !== 'none') s += 20; else tips.push('Add music under the voice.');
-    if (['mysterybox', 'tickingclock', 'detective', 'heartbeat', 'wonder', 'countdown', 'lofi', 'mysterious', 'curious'].includes(options.mood)) s += 10;
+    if (['auto', 'medieval', 'jazz', 'greek', 'roman', 'choir', 'mysterybox', 'tickingclock', 'detective', 'heartbeat', 'wonder', 'countdown', 'lofi', 'mysterious', 'curious'].includes(options.mood)) s += 10;
     if (settings.character) s += 10; else tips.push('Try a narrator character (Hype Host, Secret Teller…) for more personality.');
     sec('sound', s, tips);
   }

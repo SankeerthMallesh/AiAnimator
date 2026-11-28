@@ -59,6 +59,9 @@ export const STYLES = {
 };
 
 export const MOODS = {
+  // 2.6: Auto plays era music when the script is about the medieval age, the jazz age, ancient Greece, Rome or the
+  // church, and the usual Curious score for everything else.
+  auto: { label: 'Auto: era music for history, otherwise Curious', auto: true },
   mysterious: { label: 'Mysterious', root: 50, scale: 'minor', bpm: 84, pulse: false, prog: [0, 5, 3, 4] },
   epic:       { label: 'Epic',       root: 45, scale: 'minor', bpm: 96, pulse: true,  prog: [0, 5, 2, 6] },
   curious:    { label: 'Curious',    root: 52, scale: 'major', bpm: 104, pulse: true, prog: [0, 4, 5, 3] },
@@ -72,6 +75,11 @@ export const MOODS = {
   wonder: { label: 'Wonder (twinkly reveal)', root: 55, scale: 'major', bpm: 88, pulse: false, prog: [0, 4, 5, 3], flavor: ['musicbox', 'riser'] },
   countdown: { label: 'Countdown (clock + heartbeat)', root: 45, scale: 'minor', bpm: 118, pulse: true, prog: [0, 5, 3, 4], flavor: ['tick', 'heartbeat', 'riser'] },
   lofi: { label: 'Lo-fi curious', root: 50, scale: 'major', bpm: 78, pulse: true, prog: [0, 5, 3, 4], flavor: ['lofi', 'pizz'] },
+  medieval: { label: 'History: Medieval (lute, recorder, drums)', era: 'medieval' },
+  jazz: { label: 'History: Jazz age (1920s-40s swing)', era: 'jazz' },
+  greek: { label: 'History: Ancient Greek (lyre, aulos)', era: 'greek' },
+  roman: { label: 'History: Roman (brass, war drums)', era: 'roman' },
+  choir: { label: 'History: Church choir (voices, organ)', era: 'choir' },
   none:       { label: 'No music' },
 };
 
