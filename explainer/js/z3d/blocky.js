@@ -296,4 +296,4 @@ export function makeWorld(kind = 'town', seed = 7) {
   return g;
 }
 
-export { U as BLOCK, box as roundBox, texMat as paintedMat, mat as plainMat };
+export { U as BLOCK, box as roundBox, texMat as paintedMat, mat as plainMat, rng as blockRng, grassMarks, pathMarks };

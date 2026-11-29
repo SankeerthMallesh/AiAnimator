@@ -363,6 +363,22 @@ Tests: v22-visuals (unit).
 - Studio's director's plan names the era track. Tests: v26-eramusic (3). 341 unit tests pass.
 - Other history (e.g. 1700s-1800s, the American Revolution) has no era style yet and keeps the usual score.
 
+## Loomy 2.7 (2026-11-29: more worlds and background people)
+
+- `explainer/js/z3d/blockyplaces.js` (no three.js): OUTDOOR/ROOMS lists, `worldFor(spec, home)` (3D map ->
+  world table, then place words in the line, then the story's `homeWorld`), `extrasPlan`/`extraAt` (what each
+  background person does: walk a lane, chat in pairs, sweep, dig, carry, read, wave...).
+- `blockyworlds.js` `buildWorld(kind, seed)`: square, city (moving cars), forest (campfire, stream), beach (waves),
+  desert, farm, castle (banners, torches), harbor (bobbing boats, lighthouse), mine (rolling cart, lanterns) and
+  ten rooms; animated bits run from `userData.tick`. Old kinds still come from `blocky.js makeWorld`.
+- `autoblocky.js`: each shot builds its world from `spec.line`/`spec.map`/`spec.home`; 3-5 extras with their own
+  random looks (half on phones; none in close-ups and object shots).
+- 3D (`auto3d.js`, `drawn.js`): 3 extra rigged people loaded once (none on phones) walk/talk/dig/read outdoors;
+  birds; shadow maps 3072 on desktop; the studio set is a curved stage with glowing panels; room/lab sets have
+  shelves, pictures, plant, screens and beakers.
+- Tests: v27-worlds (4); 345 unit tests pass. Test page `tools/tests/z3d/worlds.html?world=farm`; proof script
+  `tools/tests/proof/blocky-places.json`.
+
 ## Remaining work
 
 - Not checked from the sandbox: the live site itself (its host is blocked here) and a real 10-15 min

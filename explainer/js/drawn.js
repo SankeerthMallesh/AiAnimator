@@ -50,6 +50,8 @@ export class DrawnRenderer {
       const castMap = A3.castFor(script.characters || []);
       this.specs = withTeaser(A3.planShots(timeline.scenes, castMap), this.teaser);
       const people = await A3.loadCast(this.specs.flatMap(s => s.cast));
+      // 2.7: three background people outdoors (none on phones: each is a full rigged person)
+      people._extras = isPhone() ? [] : await A3.loadExtras(3, [...new Set(this.specs.flatMap(s => s.cast))]).catch(() => []);
       this.shots = this.specs.map(spec => ({ start: spec.start, end: spec.end, build: (ctx) => A3.buildShot(spec, people, ctx) }));
       this.captions = A3.captionsFrom(timeline.scenes);
       this.captionStyle = 'classic';

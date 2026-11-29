@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import { lerp, easeOut, easeInOut, range, V, cam } from './anim.js';
 import { Avatar, LOOKS, makeWorld, roundBox, plainMat } from './blocky.js';
+import { buildWorld, worldFor, homeWorld, extrasPlan, extraAt } from './blockyworlds.js';
+import { isPhone } from '../../../shared/busy.js';
 import { fort, flag, pile, shovel, plow } from './blockyprops.js';
 import { makeThing, thingAction } from './things.js';
 import { frameCam, narrowMove, emojiSprite, makeEffect, speakingAt, rnd } from './auto3d.js';
@@ -47,6 +49,10 @@ export function planShots(scenes, castMap) {
   const used = [...castMap.values()];
   const spare = [2, 3, 5, 0, 1, 4].filter(i => !used.includes(i));
   for (const s of specs) s.cast = s.cast.map((id, k) => (typeof id === 'number' ? id : spare[k % spare.length]));
+  // 2.7: each shot plays in a place: the one its line names, else the story's own home world (not one land for all)
+  const all = scenes.map(sc => sc.narration || '').join(' ');
+  const home = homeWorld(scenes.slice(0, 2).map(sc => sc.narration || '').join(' ') || all, all.length);
+  for (const s of specs) { s.line = scenes[s.scene]?.narration || ''; s.home = home; }
   return specs;
 }
 
@@ -120,19 +126,36 @@ function setDressing(scene, set, r) {
   return {};
 }
 
+// 2.7: background people get their own looks (not copies of the cast), and battles keep their armies only
+const SKINS = ['#f1c9a0', '#8d5a3c', '#f6d7b8', '#c98d62', '#ffe0bd', '#a8714d', '#6b4226'];
+const CLOTH = ['#e5483b', '#3aa357', '#f2c33c', '#2f6fd6', '#9b59d0', '#ffffff', '#ff8c42', '#1abc9c', '#e84393', '#34495e', '#c0392b', '#7f8c8d'];
+function extraLook(r) {
+  const p = (a) => a[Math.floor(r() * a.length)], style = p(['short', 'puff', 'long', 'cap', 'spiky', 'bun']);
+  return { skin: p(SKINS), shirt: p(CLOTH), accent: p(CLOTH), pattern: p(['plain', 'stripes', 'hoodie', 'jacket', 'logo']), pants: p(['#2d3e6b', '#33302e', '#5a3d8a', '#1f1f24', '#26867a', '#3b4a5c', '#6b4a2e']), shoes: p(['#222', '#f2f2f2', '#e74c3c', '#3a2a22']), hair: p(['#3b2416', '#1b1414', '#e8b04a', '#111', '#7a3b1c', '#b5651d']), hairStyle: style, ...(style === 'cap' ? { hat: p(CLOTH) } : {}) };
+}
+const battle0 = (spec) => spec.map === 'battlefield';
+
 // ---------- the shots ----------
 // Builds one engine shot from a spec. ctx: the engine's { makeStage, W, H }.
 export function buildShot(spec, { makeStage, W, H }) {
   const scene = makeStage(stageFor(spec.set));
   const onField = spec.map === 'battlefield'; // 2.2: a battle is fought outdoors, whatever the set says
-  scene.add(makeWorld(onField ? 'park' : WORLD_FOR[spec.set] || 'town', 11 + (spec.seed % 7)));
+  // 2.7: nineteen worlds (square, city, forest, beach, desert, farm, castle, harbor, mine, rooms...) chosen per shot
+  const kind = onField ? 'park' : worldFor(spec, spec.home || WORLD_FOR[spec.set] || 'town');
+  const world = buildWorld(kind, 11 + ((spec.mapSeed || spec.seed) % 7));
+  scene.add(world);
+  if (world.userData.indoor && spec.set !== 'night') { const warm = new THREE.HemisphereLight(0xfff1dc, 0x6b5a48, kind === 'mine' ? 0.25 : 0.55); scene.add(warm); }
   if (spec.set === 'night') { scene.environmentIntensity = 0.15; const f = new THREE.PointLight(0xffd59a, 6, 10, 2); f.position.set(1.4, 2.8, 2.2); scene.add(f); }
   const r = rnd(spec.seed);
-  const dress = setDressing(scene, onField ? 'park' : spec.set, r);
+  const dress = ['town', 'park', 'snow', 'school'].includes(kind) ? setDressing(scene, onField ? 'park' : spec.set === 'room' || spec.set === 'lab' ? 'park' : spec.set, r) : {};
   const wide = W > H, tall = H > W * 1.2, fov0 = wide ? 32 : 36;
   const c = cam(fov0); c.near = 0.05; c.far = 500;
   const P = spec.cast.map(i => new Avatar(LOOKS[((i % LOOKS.length) + LOOKS.length) % LOOKS.length]));
   for (const a of P) scene.add(a.object);
+  // 2.7: people in the background doing things (walking past, chatting, sweeping, digging, carrying, waving)
+  const nX = battle0(spec) || ['object', 'react'].includes(spec.kind) ? 0 : Math.round(({ wide: 5, walk: 3, group: 2 }[spec.kind] ?? 3) * (isPhone() ? 0.5 : 1));
+  const xPlan = extrasPlan(world, nX, spec.seed), xr = rnd(spec.seed + 99);
+  const X = xPlan.map(() => { const a = new Avatar(extraLook(xr)); scene.add(a.object); return a; });
   const dur = spec.end - spec.start;
   const yawJ = (r() - 0.5) * 0.3;
   const fx = makeEffect(spec.effect, scene, spec.seed);
@@ -170,7 +193,8 @@ export function buildShot(spec, { makeStage, W, H }) {
     const talk = speakingAt(words, t);
     let target = V(0, 1.2, 0), eff = null;
     const [A, B, C] = P;
-    dress.wave?.(t);
+    dress.wave?.(t); world.userData.tick?.(t);
+    X.forEach((a, i) => { const e = xPlan[i], q = extraAt(e, t); a.object.position.set(q.x, 0, q.z); a.object.rotation.set(0, q.ry, 0); a.pose(q.moving ? 'walk' : e.job, t + i * 0.7, { talking: e.job === 'talk' && Math.sin(t * 2 + i) > 0, k: 0.5 + 0.5 * Math.sin(t * 2.4 + i) }); });
     battle?.update(t);
     let spot = null, tScale = 1;
     const hand = holds && A ? handOf(A) : null;
@@ -226,7 +250,7 @@ export function buildShot(spec, { makeStage, W, H }) {
       case 'walk': {
         // Indoors the back wall stands 3 m back: start in front of it (from 3.5 m the walker was
         // hidden behind it for the first part of the shot, a blank frame).
-        const z0 = spec.set === 'room' || spec.set === 'lab' ? -2.5 : -3.5;
+        const z0 = world.userData.indoor ? -2.5 : -3.5;
         const z = lerp(z0, -0.4, t / Math.max(dur, 0.1));
         at(A, 0, z, 0); A.pose('walk', t);
         target = V(0, 1.55, z);

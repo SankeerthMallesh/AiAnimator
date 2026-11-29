@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { lerp, smooth, easeOut, easeInOut, range, clamp, V, cam, place, shake } from './anim.js';
 import { glowSprite, sparks } from './props.js';
 import { CAST, loadPerson, POSES, ACTION_POSES, mix, talking, walking } from './people.js';
+import { extrasPlan, extraAt } from './blockyplaces.js';
 import { makeThing, thingAction } from './things.js';
 import { actBeat } from '../../../cartoon/js/maps.js';
 import { handThing, TWO_HANDS } from './actprops.js';
@@ -94,7 +95,7 @@ const SKY = {
   lab: { top: 0xdfe6ec, mid: 0xe6ecf1, horizon: 0xeef2f5, floorC: 0xc9d1d8 },
 };
 export function stageFor(set) {
-  const base = { shadowSize: 7, sun: 2.6, sunDir: [-6, 6, 7], sunColor: 0xfff1e0, hemi: 0.85, rimLight: 1.6, rimDir: [6, 4, -6], shadowMap: 2048, fog: [22, 130], sky: SKY[set] ?? null };
+  const base = { shadowSize: 7, sun: 2.6, sunDir: [-6, 6, 7], sunColor: 0xfff1e0, hemi: 0.85, rimLight: 1.6, rimDir: [6, 4, -6], shadowMap: 3072, fog: [22, 130], sky: SKY[set] ?? null };
   if (set === 'night') return { ...base, sun: 0.3, sunColor: 0x9fb4ff, hemi: 0.18, rimLight: 1.0, rimDir: [5, 5, -6], fog: [14, 80] };
   if (set === 'room' || set === 'lab') return { ...base, sun: 2.0, sunDir: [-4, 5, 6], hemi: 1.0, rimLight: 1.0, fog: null };
   if (set === 'desert') return { ...base, sun: 3.1, sunColor: 0xffe2b8, fog: [30, 160] };
@@ -107,6 +108,11 @@ export function buildSet(scene, set, seed = 1) {
   if (set === 'night') scene.environmentIntensity = 0.1;
   if (set === 'studio') {
     ground(scene, speckle('#c9d6e3', ['#b9c8d8', '#dbe5ef'], 3, 10), { roughness: 0.55 });
+    // 2.7: an explainer stage, not an empty floor: a curved backdrop, glowing panels and a low platform
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 12, 48, 1, true, Math.PI * 0.75, Math.PI * 0.5), std({ color: 0xdfe8f2, roughness: 0.9, side: THREE.DoubleSide }));
+    back.position.set(0, 6, 6); scene.add(back);
+    [[-5.5, 0x4aa8ff], [5.5, 0xff6a8a]].forEach(([x, col]) => { const pnl = new THREE.Mesh(new THREE.BoxGeometry(0.25, 5, 1.6), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.4 })); pnl.position.set(x, 2.5, -6.5); scene.add(pnl); const l = new THREE.PointLight(col, 6, 10, 2); l.position.set(x * 0.8, 2.6, -5.5); scene.add(l); });
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.7, 0.08, 48), std({ color: 0xf4f6f9, roughness: 0.3 })); plat.position.y = 0.04; scene.add(shadowAll(plat));
     return;
   }
   if (set === 'snow') {
@@ -154,7 +160,15 @@ export function buildSet(scene, set, seed = 1) {
     const winM = new THREE.MeshBasicMaterial({ color: 0xdff0ff, toneMapped: false });
     const w1 = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.8), winM); w1.position.set(2.2, 2.1, -4.48); scene.add(w1);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 0.08), std({ color: 0xffffff })); frame.position.set(2.2, 2.1, -4.52); scene.add(frame);
+    // 2.7: rooms that look lived in or worked in
+    const prop = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); scene.add(shadowAll(o)); return o; };
+    [[-3.6, 2.4, 0xc0392b], [-1.7, 2.6, 0x2f6fd6]].forEach(([x, y, col]) => { prop(new THREE.BoxGeometry(1.1, 0.8, 0.05), std({ color: 0x3a2a1c }), x, y, -4.46); prop(new THREE.BoxGeometry(0.95, 0.65, 0.06), std({ color: col, roughness: 0.6 }), x, y, -4.44); });
+    const shelfX = -5.5; prop(new THREE.BoxGeometry(0.4, 2.2, 1.6), std({ color: 0x6b4a2e }), shelfX, 1.1, -2.6);
+    for (let k = 0; k < 12; k++) prop(new THREE.BoxGeometry(0.22, 0.3, 0.06 + r() * 0.05), std({ color: [0xc0392b, 0x2f6fd6, 0xf2c33c, 0x27ae60, 0x8e44ad][k % 5], roughness: 0.7 }), shelfX + 0.12, 0.45 + Math.floor(k / 4) * 0.6, -3.2 + (k % 4) * 0.35);
+    prop(new THREE.CylinderGeometry(0.25, 0.2, 0.45, 16), std({ color: 0xb5653e }), 5, 0.22, -3.8); prop(new THREE.SphereGeometry(0.55, 16, 12), std({ color: 0x2f8a3a, roughness: 0.8 }), 5, 0.85, -3.8);
     if (lab) {
+      [0x3ad1ff, 0x7cff6a].forEach((col, k) => prop(new THREE.BoxGeometry(1.4, 0.85, 0.05), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: col, emissiveIntensity: 0.6 }), -1 + k * 1.7, 2.2, -4.44));
+      [0x3ad1ff, 0xff5ad1, 0x7cff6a].forEach((col, k) => prop(new THREE.CylinderGeometry(0.08, 0.1, 0.28, 16), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, transparent: true, opacity: 0.85 }), -3.4 + k * 0.3, 1.04, -3.6));
       for (const x of [-3, 3.5]) { const t = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.9), std({ color: 0xf4f6f8, roughness: 0.4 })); t.position.set(x, 0.45, -3.6); scene.add(shadowAll(t)); const s = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.05), new THREE.MeshBasicMaterial({ color: 0x59c3ff, toneMapped: false })); s.position.set(x, 1.3, -3.7); scene.add(s); }
     } else {
       const couch = new THREE.Group(), cm = std({ color: 0x5b7aa6 });
@@ -182,6 +196,12 @@ export function buildSet(scene, set, seed = 1) {
 
 // The cast and the shot plan live in plan.js (no three.js, so the sound and the tests can use them).
 export { castFor, whoFor, planShots } from './plan.js';
+// 2.7: people in the background (walking past, chatting, digging, reading), loaded once and reused shot to shot
+export async function loadExtras(n, exclude = []) {
+  const ids = Object.keys(CAST).filter((id) => !exclude.includes(id));
+  const pool = ids.length ? ids : Object.keys(CAST);
+  return Promise.all(Array.from({ length: n }, (_, i) => loadPerson(pool[i % pool.length])));
+}
 export async function loadCast(ids) {
   const people = {};
   await Promise.all([...new Set(ids)].map(async (id) => { if (CAST[id]) people[id] = await loadPerson(id); }));
@@ -343,6 +363,16 @@ export function buildShot(spec, people, { makeStage, W, H }) {
   const wide = W > H, fov0 = wide ? 30 : 34;
   const c = cam(fov0); c.near = 0.03; c.far = 400;
   const P = spec.cast.map(id => people[id]).filter(Boolean);
+  // 2.7: background people outdoors (indoor maps have furniture in their way) and a living sky (birds)
+  const outside = map ? OUTDOOR_MAPS.has(map) && map !== 'battlefield' : ['park', 'street', 'night', 'beach', 'desert', 'snow'].includes(spec.set);
+  const nX = outside && !['object', 'react'].includes(spec.kind) ? Math.min((people._extras || []).length, spec.kind === 'wide' ? 4 : spec.kind === 'group' ? 2 : 3) : 0;
+  const EX = (people._extras || []).slice(0, nX);
+  const far = spec.set === 'street' || spec.set === 'night' ? -10 : -7.5;
+  const xWorld = { name: map || spec.set, userData: { indoor: false, lanes: [[-9, far], [9, far - 2.5]], work: [[-4.2, far + 1.5], [4.6, far + 1], [-6.5, far - 1.5]] } };
+  const xPlan = extrasPlan(xWorld, nX, spec.seed);
+  for (const e of xPlan) if (['sweep', 'carry', 'wave', 'phone', 'clap', 'salute', 'press', 'write', 'eat', 'drink'].includes(e.job)) e.job = ({ sweep: 'dig', carry: 'hold', wave: 'cheer', phone: 'read', clap: 'cheer', salute: 'point', press: 'point', write: 'read', eat: 'talk', drink: 'talk' })[e.job];
+  EX.forEach((x) => scene.add(x.object));
+  const birds = outside && spec.set !== 'night' && spec.kind !== 'object' ? flock(scene, spec.seed) : null;
   const dur = spec.end - spec.start;
   const r = rnd(spec.seed);
   const yawJ = (r() - 0.5) * 0.3;
@@ -518,9 +548,28 @@ export function buildShot(spec, people, { makeStage, W, H }) {
       } else icon.position.copy(target).add(V(0.55, 0.55, 0.1));
       icon.material.opacity = easeOut(fade);
     }
+    EX.forEach((x, i) => {
+      const e = xPlan[i]; if (!e) return; const q = extraAt(e, t);
+      x.object.position.set(q.x, 0, q.z); x.object.rotation.set(0, q.ry, 0);
+      if (q.moving) x.pose(walking(t + i * 0.37, e.speed), t, { seed: spec.seed + i });
+      else if (e.job === 'dig' || e.job === 'read' || e.job === 'hold') x.pose(actPose(e.job, t + i), t, { seed: spec.seed + i });
+      else poseNow(x, ['talk', 'point', 'cheer', 'think', 'look'].includes(e.job) ? (e.job === 'look' ? 'think' : e.job) : 'talk', t + i * 0.5, { talk: e.job === 'talk' && Math.sin(t * 2 + i) > 0 ? 0.7 : 0, from: 'stand', onset: 0, seed: spec.seed + i });
+    });
+    birds?.(t);
     if (fx && eff) fx(t, eff, c.position);
     return { bloom: spec.set === 'night' ? 0.6 : 0.25, ao: icon || spec.effect === 'glow' ? 0 : 0.7, exposure: spec.set === 'night' ? 0.95 : 1.0, grade: { sat: 1.06, con: 1.04, vig: 0.22 }, ...(ap ? { dof: { focus: focusD, aperture: ap, maxblur: 0.009 } } : {}) };
   } };
+}
+
+// 2.7: a few birds crossing the sky, wings flapping (dark, small, far: they read as life, not as a subject)
+function flock(scene, seed) {
+  const r = rnd(seed + 17), m = new THREE.MeshBasicMaterial({ color: 0x2b2f36, side: THREE.DoubleSide }), out = [];
+  const wingGeo = new THREE.BufferGeometry(); wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.5, 0, -0.12, 0.05, 0, -0.3], 3));
+  for (let i = 0; i < 7; i++) {
+    const b = new THREE.Group(), L = new THREE.Mesh(wingGeo, m), R = new THREE.Mesh(wingGeo, m); R.scale.x = -1; b.add(L, R); scene.add(b);
+    out.push({ b, L, R, y: 9 + r() * 6, z: -25 - r() * 15, off: r() * 40, sp: 2.5 + r(), ph: r() * 6 });
+  }
+  return (t) => out.forEach((o) => { o.b.position.set(((t * o.sp + o.off) % 60) - 30, o.y + Math.sin(t + o.ph) * 0.3, o.z); o.b.rotation.y = -Math.PI / 2; const f = Math.sin(t * 9 + o.ph) * 0.7; o.L.rotation.z = f; o.R.rotation.z = -f; });
 }
 
 // ---------- captions: 1-3 words, a new one at every pause or punctuation (captions.js) ----------

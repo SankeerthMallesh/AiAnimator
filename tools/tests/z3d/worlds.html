@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loomy blocky worlds test</title>
+<script type="importmap">
+{"imports": {
+  "three": "../../../vendor/three/three.module.min.js",
+  "three/addons/": "../../../vendor/three/addons/",
+  "three/examples/jsm/": "../../../vendor/three/addons/"
+}}
+</script>
+<style>body { margin: 0; background: #111; } canvas { width: 270px; height: 480px; display: block; }</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<script type="module">
+// 2.7: one wide shot in each blocky world (with its background people): ?world=farm&kind=wide&w=540&h=960
+import { createEngine } from '../../../explainer/js/z3d/engine.js';
+import { buildShot } from '../../../explainer/js/z3d/autoblocky.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 540), H = +(Q.get('h') || 960);
+const view = document.getElementById('view'); view.width = W; view.height = H; const g = view.getContext('2d');
+const engine = createEngine({ width: W, height: H, perf: {} });
+window.shoot = (world, kind = 'wide', t = 1.6, set = 'park') => {
+  const spec = { kind, set, map: '', line: '', home: world, cast: [0, 2, 4], words: [], start: 0, end: 4, offset: 0, seed: 7, mapSeed: 3, camera: 'static', pose: 'talk', act: '', effect: 'none', icon: '', thing: '' };
+  engine.setEdit({ shots: [{ start: 0, end: 4, build: (ctx) => buildShot(spec, ctx) }] });
+  engine.renderAt(t); g.drawImage(engine.canvas, 0, 0, W, H);
+  return view.toDataURL('image/jpeg', 0.85);
+};
+window.ready = true;
+</script>
+</body>
+</html>

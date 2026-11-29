@@ -1,0 +1,9 @@
+{"title": "The Key Nobody Wanted", "characters": [{"name": "Mia", "look": "girl, yellow striped shirt"}, {"name": "Leo", "look": "boy, blue jacket, red cap"}],
+ "scenes": [
+  {"narration": "In this town, the mayor hands the oldest key to the youngest kid at the fountain.", "set": "street", "frame": "wide", "who": ["Mia"], "act": "stand", "camera": "push-in", "effect": "none"},
+  {"narration": "Mia took the key to the bank and asked the teller what it opened.", "set": "street", "frame": "talk", "who": ["Mia"], "act": "show", "camera": "orbit", "effect": "none"},
+  {"narration": "The teller pointed her to the old gold mine outside town.", "set": "street", "frame": "two", "who": ["Mia", "Leo"], "act": "point", "camera": "pan-left", "effect": "none"},
+  {"narration": "Deep in the mine, Leo found a door with a tiny keyhole.", "set": "street", "frame": "walk", "who": ["Leo"], "act": "walk", "camera": "push-in", "effect": "dust"},
+  {"narration": "Behind it was a map of the harbor and one ship marked in red.", "set": "street", "frame": "react", "who": ["Mia"], "act": "surprised", "camera": "impact", "effect": "none"},
+  {"narration": "At the dock, the ship was still waiting for them.", "set": "street", "frame": "wide", "who": ["Mia", "Leo"], "act": "cheer", "camera": "pull-out", "effect": "none"}
+ ]}
