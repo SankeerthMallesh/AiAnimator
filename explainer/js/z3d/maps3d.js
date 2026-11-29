@@ -392,6 +392,7 @@ var lam = (key, make) => {
 var UB = new THREE3.BoxGeometry(1, 1, 1);
 
 // src/sets.ts
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 var TAU2 = Math.PI * 2;
 var MK = {
   color: (c) => lam("set_" + c, () => ({ color: c })),
@@ -1258,6 +1259,32 @@ var P_ = {
     for (const x of [x0 + 0.1, x1 - 0.1]) B(g, 0.05, 0.12, 0.12, C("#5a6270"), x, y - 0.06, z + 0.04);
   }
 };
+var MODELS = /* @__PURE__ */ new Map();
+var model = (g, name, x, z, len, ry = 0) => {
+  const src = MODELS.get(name);
+  if (!src) return false;
+  const o = src.clone(true);
+  o.traverse((m) => {
+    if (!m.isMesh) return;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    const old = m.material;
+    const map = old?.map;
+    m.material = map ? MK.map(`mdl_${name}_${map.uuid}`, map) : C(`#${(old?.color || new THREE4.Color("#888")).getHexString()}`);
+  });
+  const box = new THREE4.Box3().setFromObject(o), size = box.getSize(new THREE4.Vector3());
+  const k = len / Math.max(size.x, size.z, 1e-3);
+  o.scale.setScalar(k);
+  o.position.set(x, -box.min.y * k, z);
+  o.rotation.y = ry;
+  const w = new THREE4.Group();
+  w.add(o);
+  g.add(w);
+  const b2 = new THREE4.Box3().setFromObject(w), c = b2.getCenter(new THREE4.Vector3());
+  o.position.x += x - c.x;
+  o.position.z += z - c.z;
+  return true;
+};
 var strata = (a, b, c) => (g, r) => {
   const W = 512, H = 512;
   let y = 0;
@@ -1350,6 +1377,22 @@ var plank = (a, b) => (g, r) => {
   }
 };
 var P2 = {
+  /** a car: the real model when loaded, else a simple code car */
+  car(g, x, z, ry = 0, kind = "sedan", col = "#c8322a") {
+    if (model(g, kind, x, z, kind === "truck" || kind === "van" ? 5.2 : 4.4, ry)) return;
+    const f = new THREE4.Group();
+    f.position.set(x, 0, z);
+    f.rotation.y = ry;
+    g.add(f);
+    B(f, 1.8, 0.7, 4.2, C(col), 0, 0.35, 0);
+    B(f, 1.6, 0.6, 2.2, C("#9fc4e0"), 0, 1.05, -0.2);
+    for (const dz of [-1.3, 1.3]) for (const dx of [-0.85, 0.85]) {
+      const w = mesh(new THREE4.CylinderGeometry(0.36, 0.36, 0.24, 16), C("#20242b"));
+      w.rotation.z = Math.PI / 2;
+      w.position.set(dx, 0.36, dz);
+      f.add(w);
+    }
+  },
   /** a canyon wall across the back: stacked rock with a ragged top, ledges with small pines */
   cliff(g, x0, x1, z, h, r, cols = ["#ec7a3c", "#dc6630", "#f4934e"]) {
     const m = T2("strata" + cols[0], 512, 512, strata(...cols), 2, 2);
@@ -1909,6 +1952,137 @@ var MAPS = {
     for (let k = 0; k < 10; k++) P_.rock(g, -8 + r() * 16, 1.5 + r() * 9, 0.2 + r() * 0.5, pick(r, ["#b8864f", "#a8784a", "#c9935a"]));
     return { seated: true, front: 0.55, spots: { sit: [1.6, 0.45, 1.4] }, outdoor: true };
   },
+  // 2.9: a highway: lanes running into the distance, a sign gantry, guardrails, trees, cars on the road
+  road(g, r) {
+    P(g, 80, 80, T2("roadgrass", 512, 512, dirt("#7fb35a", "#6fa34c"), 14, 14), 0, 0, 10, 0, -Math.PI / 2);
+    const asphalt = T2("asphalt2", 512, 512, (c, rr) => {
+      c.fillStyle = "#53575f";
+      c.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 6e3; k++) {
+        c.fillStyle = rr() < 0.5 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.06)";
+        c.fillRect(rr() * 512, rr() * 512, 2, 2);
+      }
+      for (let k = 0; k < 6; k++) {
+        c.fillStyle = "rgba(0,0,0,0.12)";
+        c.beginPath();
+        c.ellipse(rr() * 512, rr() * 512, 40 + rr() * 60, 12, rr(), 0, TAU2);
+        c.fill();
+      }
+    }, 3, 20);
+    P(g, 9, 90, asphalt, 3.6, 0.01, 30, 0, -Math.PI / 2);
+    for (let z = -12; z < 70; z += 4) {
+      B(g, 0.15, 0.012, 2, C("#f2f2f2"), 3.6, 0.01, z, 0, false);
+    }
+    B(g, 0.15, 0.012, 90, C("#f2c33c"), -0.75, 0.01, 30, 0, false);
+    B(g, 0.15, 0.012, 90, C("#f2f2f2"), 7.95, 0.01, 30, 0, false);
+    for (let z = -10; z < 60; z += 3) {
+      Cy(g, 0.06, 0.06, 0.7, C("#9aa0a8"), 8.6, 0, z, 6);
+    }
+    B(g, 0.08, 0.3, 70, C("#c9ced4"), 8.6, 0.5, 25);
+    for (const sx of [1.4, 9]) Cy(g, 0.12, 0.12, 6.2, C("#8a9098"), sx, 0, 22, 8);
+    B(g, 7.8, 0.25, 0.25, C("#8a9098"), 5.2, 6, 22);
+    P(g, 2.6, 1.3, GLOW("sgn_exit", 512, 256, (c) => {
+      c.fillStyle = "#1f6b3a";
+      c.fillRect(0, 0, 512, 256);
+      c.strokeStyle = "#fff";
+      c.lineWidth = 8;
+      c.strokeRect(8, 8, 496, 240);
+      c.fillStyle = "#fff";
+      c.font = "700 64px Arial";
+      c.textAlign = "center";
+      c.fillText("EXIT 12", 256, 110);
+      c.font = "600 44px Arial";
+      c.fillText("Riverside  1 MILE", 256, 190);
+    }), 3.2, 5.3, 21.85);
+    P(g, 2.6, 1.3, GLOW("sgn_city", 512, 256, (c) => {
+      c.fillStyle = "#1f6b3a";
+      c.fillRect(0, 0, 512, 256);
+      c.strokeStyle = "#fff";
+      c.lineWidth = 8;
+      c.strokeRect(8, 8, 496, 240);
+      c.fillStyle = "#fff";
+      c.font = "700 60px Arial";
+      c.textAlign = "center";
+      c.fillText("NORTH", 256, 100);
+      c.font = "600 46px Arial";
+      c.fillText("Lakeview  Hill City", 256, 185);
+    }), 6.8, 5.3, 21.85);
+    P2.car(g, 5.4, 7, Math.PI, pick(r, ["sedan", "suv", "taxi"]));
+    P2.car(g, 1.8, 16, Math.PI, pick(r, ["truck", "van", "sedan"]));
+    P2.car(g, 5.6, 32, Math.PI, "sedan");
+    for (let k = 0; k < 14; k++) P_.tree(g, -2.6 - r() * 5, 2 + k * 4.5 + r() * 2, 1.4 + r() * 0.8, pick(r, ["#4caf50", "#3e9b47", "#5fbf5a"]));
+    for (let k = 0; k < 10; k++) P_.tree(g, 11 + r() * 6, 4 + k * 6 + r() * 2, 1.4 + r() * 0.8);
+    P_.fence(g, -9, -2.2, 1.2);
+    P2.horizon(g, 70, r, "#9fb8c8");
+    return { spots: {}, outdoor: true };
+  },
+  // 2.9: inside a car, seen from the passenger side: the driver's seat, the wheel, the dashboard with lit gauges and
+  // the side window with the road going by
+  car(g, r) {
+    const dark = C("#2b2f38"), seatC = C("#8a1f24");
+    P(g, 6, 6, C("#3a3f48"), 0, 0, 0, 0, -Math.PI / 2);
+    P(g, 6, 3.2, C("#4a505a"), 0, 1.6, 1.6, Math.PI);
+    P(g, 3.6, 1.4, GLOW("carwin", 1024, 512, (c, rr) => {
+      const gr = c.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, "#5ea6e8");
+      gr.addColorStop(1, "#cfe6f8");
+      c.fillStyle = gr;
+      c.fillRect(0, 0, 1024, 512);
+      for (let k = 0; k < 7; k++) {
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.ellipse(rr() * 1024, 60 + rr() * 120, 70, 22, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.fillStyle = "#6fa34c";
+      c.fillRect(0, 330, 1024, 182);
+      for (let k = 0; k < 14; k++) {
+        const x = k * 80 + rr() * 30;
+        c.fillStyle = "#3e8a3a";
+        c.beginPath();
+        c.arc(x, 300, 40 + rr() * 30, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#6b4a2e";
+        c.fillRect(x - 6, 300, 12, 50);
+      }
+      c.fillStyle = "#555a62";
+      c.fillRect(0, 420, 1024, 92);
+      c.fillStyle = "#f2f2f2";
+      for (let x = 0; x < 1024; x += 120) c.fillRect(x, 462, 60, 8);
+    }), 0, 2, 1.58);
+    B(g, 4.2, 0.18, 0.12, dark, 0, 1.22, 1.5);
+    B(g, 4.2, 0.12, 0.12, dark, 0, 2.72, 1.5);
+    B(g, 1, 0.28, 0.9, seatC, 0, 0.32, 0.55);
+    B(g, 1, 1.1, 0.24, seatC, 0, 0.6, 1);
+    B(g, 0.12, 1.4, 1.6, C("#3a3f48"), 1.15, 0, 0.6);
+    B(g, 0.7, 0.8, 2.4, C("#262a31"), -1.15, 0.45, 0.1);
+    const wheel = mesh(new THREE4.TorusGeometry(0.34, 0.05, 10, 28), C("#1d2026"));
+    wheel.position.set(-0.65, 1.12, 0.35);
+    wheel.rotation.y = Math.PI / 2 - 0.35;
+    wheel.rotation.x = 0.25;
+    g.add(wheel);
+    Cy(g, 0.04, 0.04, 0.5, C("#1d2026"), -0.85, 0.95, 0.35, 8).rotation.z = 1;
+    P(g, 0.5, 0.32, GLOW("gauges", 512, 256, (c) => {
+      c.fillStyle = "#0c1018";
+      c.fillRect(0, 0, 512, 256);
+      for (const [cx, col] of [[140, "#4fb2f5"], [372, "#ff8a3a"]]) {
+        c.strokeStyle = col;
+        c.lineWidth = 10;
+        c.beginPath();
+        c.arc(cx, 140, 90, Math.PI * 0.8, Math.PI * 2.2);
+        c.stroke();
+        c.strokeStyle = "#ffffff";
+        c.lineWidth = 6;
+        c.beginPath();
+        c.moveTo(cx, 140);
+        c.lineTo(cx + 60, 90);
+        c.stroke();
+      }
+    }), -0.82, 1.32, 0.2, Math.PI / 2);
+    B(g, 0.22, 0.04, 0.3, C("#3a3a3a"), -0.2, 0.06, -0.2);
+    B(g, 0.18, 0.04, 0.26, C("#3a3a3a"), 0.15, 0.06, -0.25);
+    return { seated: true, front: 0.45, spots: { sit: [0, 0.45, 0.55] } };
+  },
   // 2.8: a canyon railroad: cliffs on both sides, the track running into the distance and a steam train on it
   railroad(g, r) {
     P(g, 70, 70, T2("dsand2", 512, 512, dirt("#d9a56e", "#c99058"), 12, 12), 0, 0, 0, 0, -Math.PI / 2);
@@ -1951,6 +2125,7 @@ var MAPS = {
     P_.hay(g, 2.4, 1.6);
     P_.hay(g, 3.6, 2.2);
     P_.tree(g, 5.2, 6, 1.4);
+    model(g, "tractor", 3, 4.2, 3.2, -0.7);
     return { seated: true, front: 0.55, spots: { sit: [2.4, 1, 1.6] }, outdoor: true };
   }
 };

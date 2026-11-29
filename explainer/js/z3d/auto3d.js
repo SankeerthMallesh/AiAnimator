@@ -306,7 +306,7 @@ function poseNow(p, name, t, { talk = 0, onset = 0.25, from = 'stand', seed = 0,
 // Builds one engine shot from a spec. people: { id: Person }.
 // 2.0: what each action needs from a map, small things for the hands, and accessories on the head.
 const ACT_SPOT = { sleep: ['bed'], sit: ['sit'], type: ['type', 'sit'], eat: ['eat', 'sit'], drink: ['sit'], dig: ['dig'], phone: ['sit'] };
-const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield', 'railroad', 'minecamp']);
+const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield', 'railroad', 'minecamp', 'road']);
 function actPose(act, t, seated = false) {
   if (act === 'eat' || act === 'drink') { const q = mix(ACTION_POSES.eatDown, ACTION_POSES.eatUp, (Math.sin(t * 2.6) + 1) / 2); return seated ? { ...q, legL: ACTION_POSES.sit.legL, legR: ACTION_POSES.sit.legR, hipDrop: 44 } : q; }
   if (act === 'dig') return mix(ACTION_POSES.digUp, ACTION_POSES.digDown, (Math.sin(t * 4.2) + 1) / 2);

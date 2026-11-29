@@ -4,7 +4,7 @@
 
 export const MAPS = ['cell', 'cellblock', 'banklobby', 'vault', 'spacecabin', 'spacetoilet', 'control', 'cockpit', 'classroom', 'office',
   'kitchen', 'diner', 'livingroom', 'bedroom', 'hospital', 'lab', 'courtroom', 'museum', 'castle', 'shop', 'tunnel', 'trench', 'battlefield', 'camp',
-  'beach', 'desert', 'farm', 'railroad', 'minecamp'];
+  'beach', 'desert', 'farm', 'railroad', 'minecamp', 'road', 'car'];
 /** the riverside town's own places (street = the bank by the bridge) */
 export const TOWN = ['street', 'park', 'bridge'];
 export const ACTS = ['sit', 'sleep', 'dig', 'eat', 'drink', 'type', 'phone', 'carry', 'walk', 'run', 'point', 'cheer', 'think', 'stand',
@@ -45,6 +45,9 @@ const RULES = [
   [/\b(shops?|stores?|supermarket|cashier|bought|buying|sold)\b/, 'shop'],
   [/\b(beds?|bedroom|asleep|slept|sleep\w*|dreams?|nap\w*|woke)\b/, 'bedroom'],
   [/\b(couch|sofa|tv|television|living room|at home|family)\b/, 'livingroom'],
+  // 2.9: inside a car (the wheel, the brakes, the dashboard), then the road itself
+  [/\b(steering wheel|brakes?|brake pedal|seat ?belts?|dashboard|behind the wheel|airbags?|dash ?cams?|rear-?view mirror|in (his|her|their|the) car)\b/, 'car'],
+  [/\b(drivers?|driving|drove|highways?|freeways?|traffic|roads?|crash\w*|cars?|lanes?|speeding|motorists?|interstate)\b/, 'road'],
   [/\b(camp\w*|forest|woods|hik\w*|tent|campfire)\b/, 'camp'],
   [/\b(beach|ocean|island|surf\w*|sand)\b/, 'beach'],
   [/\b(desert|sahara|egypt\w*|pyramids?|cactus|dunes?)\b/, 'desert'],
@@ -138,6 +141,7 @@ const BUSY = {
   trench: ['look', 'salute', 'dig', 'hold:map'], battlefield: ['aim', 'point', 'salute', 'aim'], camp: ['sit', 'hold:map', 'eat', 'look'], beach: ['sit', 'look', 'drink', 'wave'],
   desert: ['look', 'hold:map', 'sit', 'drink'], farm: ['sweep', 'lift:box', 'hold:tool', 'sit'],
   railroad: ['look', 'point', 'lift:box', 'hold:tool'], minecamp: ['read', 'dig', 'hold:gold', 'look'],
+  road: ['look', 'point', 'phone', 'wave'], car: ['sit', 'look', 'phone', 'press'],
   street: ['walk', 'phone', 'hold:box', 'wave'], park: ['walk', 'sit', 'read', 'wave'], bridge: ['walk', 'look', 'point', 'phone'],
 };
 /** the thing in the hand for a holding action: the line's own words, else what the place has to hand */

@@ -23,8 +23,19 @@ const PLACE = {
 const GOLDEN = new Set(['night', 'space', 'sky']);
 // 2.0: maps under the open sky keep daylight; rooms get the indoor light
 // 2.8: a line that happens at night is played under the moon (outdoors; rooms keep their lamps)
+/** 2.9: places that stay code-built (the drawn cast sits in their seat) */
+const NO_PLATE = new Set(['car']);
+/** 2.9: one painted background per place and time of day */
+export const plateKey = (map, sc) => `${map}${OUTDOOR_MAPS.has(map) && (sc?.set === 'night' || NIGHT_RE.test(String(sc?.narration || ''))) ? '@night' : ''}`;
+/** 2.9: the painted backgrounds a script needs: one per place (and night), with a line that happens there */
+export function plateJobs(script, theme = 'town') {
+  if (theme === 'viking') return [];
+  const topic = `${script?.title || ''} ${script?.topic || ''}`, out = new Map();
+  for (const sc of script?.scenes || []) { const map = mapFor(sc, topic); if (!map || NO_PLATE.has(map)) continue; const key = plateKey(map, sc); if (!out.has(key)) out.set(key, { key, map, night: key.endsWith('@night'), line: sc.narration || '' }); }
+  return [...out.values()];
+}
 const NIGHT_RE = /\b(night|nights|midnight|moon\w*|moonlight|after dark|nightfall|starry|stars came)\b/i;
-const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield', 'railroad', 'minecamp']);
+const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield', 'railroad', 'minecamp', 'road']);
 const FEEL_FACE = { happy: 'grin', smug: 'smile', shocked: 'shock', scared: 'shock', nervous: 'nervous', sad: 'pained', angry: 'stern', skeptical: 'neutral', sleepy: 'whistle' };
 const READ_FACE = { shocked: 'shock', dramatic: 'shock', excited: 'grin', amused: 'grin', happy: 'grin', tense: 'nervous', urgent: 'nervous', sad: 'pained', annoyed: 'stern', firm: 'stern', proud: 'smile', mysterious: 'smile', curious: 'smile', deadpan: 'neutral' };
 const ACT_FACE = { dig: 'stern', carry: 'grin', eat: 'smile_closed', drink: 'smile', type: 'neutral', phone: 'nervous',
@@ -113,6 +124,8 @@ export function townShots(timeline, script, theme = 'town') {
     const expr = FEEL_FACE[lead.feel] || READ_FACE[sc?.delivery] || ACT_FACE[act.split(':')[0]] || '';
     return {
       mapSeed: seed, act, act2, extraAct, extras, expr,
+      // 2.9: the painted background for this place (one per place and time of day), when the video has one
+      plate: map && !NO_PLATE.has(map) ? plateKey(map, sc) : '',
       start: s.start, end: s.end, kind, place: place === 'town' && kind !== 'wide' ? 'bridge' : place,
       cast: s.cast.map(c => (typeof c === 'number' ? c : ids.length + (k % 3))), pose: s.pose, camera: s.camera,
       light: map && !OUTDOOR_MAPS.has(map) ? 'indoor' : (set === 'night' || NIGHT_RE.test(String(sc?.narration || ''))) ? 'night' : map ? 'day' : GOLDEN.has(set) ? 'golden' : 'day', seed: s.seed, words: (s.words || []).map(w => ({ start: (sc?.start || 0) + w.start, end: (sc?.start || 0) + w.end })),
@@ -137,7 +150,7 @@ export function townShots(timeline, script, theme = 'town') {
 }
 
 export class TownRenderer {
-  constructor(canvas, { timeline, script, W, H, captions = false, preview = false, punch = false, glow = true }) {
+  constructor(canvas, { timeline, script, W, H, captions = false, preview = false, punch = false, glow = true, plates = null }) {
     this.canvas = canvas; this.W = W; this.H = H;
     canvas.width = W; canvas.height = H;
     this.g = canvas.getContext('2d', { alpha: false });
@@ -151,7 +164,8 @@ export class TownRenderer {
       const { createTemplated, setStaticBase } = await import('./c3d/cartoon3d.js');
       setStaticBase(new URL('../c3d-assets/', import.meta.url).href);
       // 2.3: on a phone the lighter settings (no MSAA, a smaller shadow map and character drawings) so it fits in memory
-      const engine = await createTemplated({ width: W, height: H, shots, theme: this.theme, looks: this.theme === 'viking' ? [] : townLooks(script?.cast || []), perf: isPhone() ? { msaa: 0, shadow: 1024, cardMax: 720 } : {} });
+      const pl = {}; if (plates) for (const [k, v] of plates) if (v) pl[k] = v;
+      const engine = await createTemplated({ plates: pl, width: W, height: H, shots, theme: this.theme, looks: this.theme === 'viking' ? [] : townLooks(script?.cast || []), perf: isPhone() ? { msaa: 0, shadow: 1024, cardMax: 720 } : {} });
       if (this.disposed) engine.dispose(); else this.engine = engine; // disposed while it was building
     })();
   }

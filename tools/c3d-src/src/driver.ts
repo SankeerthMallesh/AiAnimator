@@ -5,14 +5,14 @@
 import * as THREE from "three";
 import { EffectComposer, RenderPass, EffectPass, BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World, loadKit } from "./world";
-import { InkPass, noInkFallback } from "./ink";
+import { InkPass, noInkFallback, NOINK } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt, D0 } from "./story";
 import { frameAt, aerialAt, TSpec, PLACE_NAMES } from "./tmpl";
 import type { V3 } from "./story";
 import { setCardMax, setTheme, setLooks } from "./cast";
-import { setFor, SET_NAMES, disposeSets, SetInfo } from "./sets";
+import { setFor, SET_NAMES, disposeSets, SetInfo, loadModels } from "./sets";
 export { SET_NAMES };
 import { longship, themeFor } from "./viking";
 export { themeFor };
@@ -28,7 +28,22 @@ const makeBloom = () => {
   return b;
 };
 
+// 2.9: a painted background (an AI picture of the place) behind the cast: a camera-facing card far back, unlit and
+// never outlined, filling the frame; the map's own geometry is hidden, the cast, their props and effects stay in front.
+// The lens blur softens it in close shots like a real background.
+const PLATE_D = 38;
+const plateTex = new Map<any, THREE.Texture>();
+function texOf(img: any) {
+  let t = plateTex.get(img);
+  if (!t) {
+    // an ImageBitmap ignores flipY in WebGL: copy it to a canvas so the picture is the right way up
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d")!.drawImage(img, 0, 0);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; plateTex.set(img, t);
+  }
+  return t;
+}
 class View {
+  plates: Record<string, any> = {}; backdrop: THREE.Mesh | null = null;
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; world: World;
   composer: EffectComposer; ink: InkPass; lens: LensBlur; grade: GradeEffect; target = new THREE.Vector3();
   constructor(kit: any, w: number, h: number, perf: { msaa?: number; shadow?: number } = {}) {
@@ -78,12 +93,15 @@ class View {
     const cam = this.camera, local = t - s.start;
     // 2.0: a map from sets.ts: built once per video seed, the only one shown; the lens looks in from its open front
     const set = SET_NAMES.includes(s.place) ? setFor(s.place, s.mapSeed ?? 1, this.world.root) : null;
-    for (const c of this.world.root.children) if (c.name.startsWith("set_")) c.visible = !!set && c === set.root;
+    const plate = (s as any).plate ? this.plates[(s as any).plate] : null;
+    for (const c of this.world.root.children) if (c.name.startsWith("set_")) c.visible = !!set && c === set.root && !plate;
     // the lead's action happens at its spot in the map (the bed, the chair, the hole): the shot is anchored there
     // asleep with no bed in the map: dozing in the map's chair, or nodding off on their feet where it has no seat
     let act = s.act === "sleep" && !(set && set.spots.bed) ? (set && set.spots.sit ? "doze" : "dozeup") : s.act;
     // 2.2: sitting or typing where the place has no seat (an open battlefield): they stand and watch instead
     if (set && !set.spots.sit && (act === "sit" || act === "type")) act = set.id === "battlefield" ? "aim" : "look";
+    // 2.9: over a painted background there is no 3D seat or bed: they stand and do the nearest thing
+    if (plate && ["sit", "type", "doze", "dozeup", "sleep"].includes((act || "").split(":")[0])) act = act === "type" ? "press" : "look";
     const SPOT: Record<string, string[]> = { sleep: ["bed"], doze: ["sit"], sit: ["sit"], type: ["type", "sit"], eat: ["eat", "sit"], drink: ["sit"], dig: ["dig"], phone: ["sit"] };
     let at: { m: V3; d: [number, number] } | null = null, actY = 0;
     if (set) {
@@ -104,6 +122,22 @@ class View {
     if (set) clearView(set, fr, s.kind === "wide" || s.kind === "group");
     this.world.updateTemplate(fr, t, cam, this.scene);
     noInkFallback(this.world.root);
+    if (plate) {
+      if (!this.backdrop) {
+        this.backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, fog: false, depthWrite: true }));
+        this.backdrop.layers.set(NOINK); this.backdrop.renderOrder = -10; this.scene.add(this.backdrop);
+      }
+      const bd = this.backdrop, m = bd.material as THREE.MeshBasicMaterial, tex = texOf(plate);
+      if (m.map !== tex) { m.map = tex; m.needsUpdate = true; }
+      cam.updateMatrixWorld();
+      const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+      bd.position.copy(cam.position).addScaledVector(dir, PLATE_D); bd.quaternion.copy(cam.quaternion);
+      // fill the frame with the picture's centre (cover, never stretched), a little larger so a camera roll never shows an edge
+      const fh = 2 * PLATE_D * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * 1.12, fw = fh * cam.aspect;
+      const ia = (plate.width || 1) / (plate.height || 1);
+      bd.scale.set(Math.max(fw, fh * ia), Math.max(fh, fw / ia), 1);
+      bd.visible = true;
+    } else if (this.backdrop) this.backdrop.visible = false;
     const fwd = new THREE.Vector3(), fpt = new THREE.Vector3(...fr.focus);
     cam.getWorldDirection(fwd);
     this.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
@@ -118,14 +152,16 @@ class View {
 // draws the frame at time t; a 6-frame dip through white marks a change of place (the film's crossfade feel).
 // perf: the browser defaults are lighter than the film's offline settings (which can stall a weaker graphics
 // card): MSAA 2, a 2048 shadow map, character drawings at most 1080 px wide.
-export async function createTemplated({ width = 1080, height = 1920, shots = [] as TSpec[], perf = {} as { msaa?: number; shadow?: number; cardMax?: number }, theme = "town", looks = [] as any[] } = {}) {
+export async function createTemplated({ width = 1080, height = 1920, shots = [] as TSpec[], perf = {} as { msaa?: number; shadow?: number; cardMax?: number }, theme = "town", looks = [] as any[], plates = {} as Record<string, any> } = {}) {
   const kit = await loadKit();
+  await loadModels(); // 2.9: the CC0 vehicles (a set falls back to code shapes when they are missing)
   setLooks(looks);
   setCardMax(perf.cardMax ?? 1080);
   const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
   const g = canvas.getContext("2d", { alpha: false })!;
   setTheme(theme);
   const view = new View(kit, width, height, { msaa: perf.msaa ?? 2, shadow: perf.shadow ?? 2048 });
+  view.plates = plates || {};
   if (theme === "viking") {
     // two longships on the river in view of the bank and the bridge
     // beached on the quay behind the people, as Vikings drew their ships up the shore on a raid (the river

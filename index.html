@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Loomy">
 <meta name="theme-color" content="#070708">
-<meta name="description" content="Loomy 2.8: make cartoon, 3D and blocky videos from a prompt, shorts or long form, with hooks, narration, music and captions. Free, in your browser.">
+<meta name="description" content="Loomy 2.9: make cartoon, 3D and blocky videos from a prompt, shorts or long form, with hooks, narration, music and captions. Free, in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF5A6B'/%3E%3Cstop offset='1' stop-color='%23D90F2B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='11' r='4.5' fill='%23fff'/%3E%3Cpath d='M16 15.5v7M11 18.5h10M16 22.5l-3.5 5M16 22.5l3.5 5' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,7 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A6B"/><stop offset=".55" stop-color="#FF2D47"/><stop offset="1" stop-color="#D90F2B"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><circle cx="16" cy="11" r="4.5" fill="#fff"/><path d="M16 15.5v7M11 18.5h10M16 22.5l-3.5 5M16 22.5l3.5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
-    <span>Loomy</span><button type="button" class="ver" id="verBtn" title="What's new in Loomy 2.8" aria-haspopup="dialog">2.8</button>
+    <span>Loomy</span><button type="button" class="ver" id="verBtn" title="What's new in Loomy 2.9" aria-haspopup="dialog">2.9</button>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-studio" data-view="studio" aria-controls="view-studio"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M13 5l-2 4M18 5l-2 4"/></svg><span>Studio</span></button>
@@ -145,8 +145,13 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
 <main class="views" id="views"></main>
 <div class="news" id="news" role="dialog" aria-modal="true" aria-labelledby="newsTitle" hidden>
   <div class="news-card">
-    <h2 id="newsTitle">What's new in Loomy 2.8</h2>
-    <p class="sub">Cartoons that look like a film.</p>
+    <h2 id="newsTitle">What's new in Loomy 2.9</h2>
+    <p class="sub">Painted 3D worlds behind your characters.</p>
+    <ul>
+      <li><span><b>Painted backgrounds.</b> In the 3D cartoon look, every place in your video (a mine camp, a canyon railroad, a throne room, a highway...) is painted as a detailed 3D-style scene by the site's free picture service, and your white-headed characters act in front of it with camera moves and soft focus. If the daily picture allowance runs out, the code-built places are used.</span></li>
+      <li><span><b>Real cars.</b> A highway with sedans, taxis, trucks and vans, a sign gantry and guardrails; a car interior with the wheel, seat and dashboard for "behind the wheel" lines; a tractor on the farm.</span></li>
+    </ul>
+    <p class="sub">New in 2.8: white heads, layered places, shallow focus, moonlit nights.</p>
     <ul>
       <li><span><b>White round heads</b> for every character, the classic explainer look.</span></li>
       <li><span><b>Places with real depth.</b> A canyon railroad with a steam train, a gold-rush mine camp with its mine mouth, rails and ore cart, a throne room with a canopy, drapes and candelabras, a lived-in camp, and canyon country with cliffs, tracks and telegraph poles.</span></li>
@@ -269,7 +274,7 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="account.js?v=202611292317"></script>
+<script src="account.js?v=202611292332"></script>
 <script>
 (() => {
   const SECTIONS = {
@@ -369,13 +374,13 @@ html, body { background: radial-gradient(1100px 620px at 88% -12%, rgba(255,255,
   // What's new: once per browser for each version, and from the version badge.
   const news = document.getElementById('news');
   const openNews = () => { news.hidden = false; document.getElementById('newsOk').focus(); };
-  const closeNews = () => { news.hidden = true; try { localStorage.setItem('loomy-news', '2.8'); } catch { /* private mode */ } };
+  const closeNews = () => { news.hidden = true; try { localStorage.setItem('loomy-news', '2.9'); } catch { /* private mode */ } };
   document.getElementById('verBtn').addEventListener('click', openNews);
   document.getElementById('newsOk').addEventListener('click', closeNews);
   news.addEventListener('click', (e) => { if (e.target === news) closeNews(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !news.hidden) closeNews(); });
   let seen = null; try { seen = localStorage.getItem('loomy-news'); } catch { /* private mode */ }
-  if (seen !== '2.8' && !/[?&]test=1/.test(location.search) && !navigator.webdriver) setTimeout(openNews, 600);
+  if (seen !== '2.9' && !/[?&]test=1/.test(location.search) && !navigator.webdriver) setTimeout(openNews, 600);
   addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
     if (h.startsWith('board:')) { boot(); return; }

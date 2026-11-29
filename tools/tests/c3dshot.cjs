@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 400, height: 700 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(`http://127.0.0.1:8773/tools/tests/c3d/tmpl.html?shots=${shots}&w=${w}&h=${h}${process.env.LOOKS ? '&looks=' + process.env.LOOKS : ''}`);
+  await p.goto(`http://127.0.0.1:8773/tools/tests/c3d/tmpl.html?shots=${shots}&w=${w}&h=${h}${process.env.LOOKS ? '&looks=' + process.env.LOOKS : ''}${process.env.PLATES ? '&plates=' + process.env.PLATES : ''}`);
   await p.waitForFunction(() => window.ready || window.__err, null, { timeout: 180000 }).catch(() => errs.push('not ready'));
   const times = ts.length ? ts.map(Number) : await p.evaluate(() => window.SHOTS.map(s => (s.start + s.end) / 2));
   for (const [i, t] of times.entries()) {

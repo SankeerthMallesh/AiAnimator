@@ -24,7 +24,12 @@ const W = +(q.get('w') || 1080), H = +(q.get('h') || 1920);
 const view = document.getElementById('view'); view.width = W; view.height = H;
 const g = view.getContext('2d');
 const looks = q.get('looks') ? await (await fetch(`../proof/${q.get('looks')}`)).json() : [];
-const eng = await createTemplated({ width: W, height: H, shots, looks });
+// 2.9: ?plates=key:file.jpg,key2:file2.jpg (files in tools/tests/plates/) are painted backgrounds for shots with that "plate"
+const plates = {};
+for (const pair of (q.get('plates') || '').split(',').filter(Boolean)) {
+  const [k, f] = pair.split(':'); const img = new Image(); img.src = `../plates/${f}`; await img.decode(); plates[k] = await createImageBitmap(img);
+}
+const eng = await createTemplated({ width: W, height: H, shots, looks, plates });
 window.SHOTS = shots;
 window.still = async (t) => { const t0 = performance.now(); g.drawImage(eng.renderAt(t), 0, 0); return { ms: Math.round(performance.now() - t0) }; };
 window.ready = true;

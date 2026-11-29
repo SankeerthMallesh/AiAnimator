@@ -398,6 +398,21 @@ Tests: v22-visuals (unit).
 - Tests: v28-refstyle (3); l5-cartoon-town expects night light. 348 unit tests pass.
   Proof shot lists: `tools/tests/proof/ref-rick*.json`.
 
+## Loomy 2.9 (2026-11-29: painted backgrounds + real vehicles)
+
+- Painted plates for the 3D cartoon look: `cartoon/js/town.js` `plateJobs(script)` / `plateKey(map, sc)` (one per map,
+  `@night` for outdoor night lines; `car` stays code-built), `cartoon/js/pipeline.js` `townPlates()` paints them
+  (site picture service only, 2 at a time, 80 s cap, steps 6; `p.townPlates` Map), `images.js` `mapScenePrompt` +
+  MAP_SCENES (every map). Engine (`driver.ts`): `createTemplated({ plates })`, shot `plate` key -> a camera-locked
+  unlit card at 38 m (NOINK, cover-fit), the map geometry hidden, seat actions become standing ones. Server
+  `/api/image` takes `steps` (1-8). Test with `PLATES=key:file.jpg node c3dshot.cjs ...` (files in the git-ignored
+  `tools/tests/plates/`).
+- CC0 vehicles in `cartoon/c3d-assets/models/` (Kenney/Quaternius via `@netforge/asset-library-files`, meshopt
+  removed; CREDITS.md). `sets.ts` `loadModels()` (awaited in createTemplated) + `model(g, name, x, z, len, ry)`
+  (toon materials, falls back to code shapes; the 3D tab never loads them). New maps `road` (highway, gantry signs,
+  cars) and `car` (interior from the passenger side); maps.js rules (car before road, both after railroad).
+- Tests: v29-plates-models (3); 351 unit tests pass.
+
 ## Remaining work
 
 - Not checked from the sandbox: the live site itself (its host is blocked here) and a real 10-15 min

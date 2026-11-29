@@ -267,6 +267,34 @@ export function scenePrompt(bg, set, topic = '', look = '3d') {
   return `3D-rendered game-engine environment, wide-angle lens, low or aerial camera, warm saturated light, empty foreground floor, stylized cartoon world with clean simple shapes and painted textures, ${about ? `a place from the story of ${about}: ` : ''}${place}${clean ? `, ${clean}` : ''}, ${indoor ? 'detailed interior with depth' : 'bright sky with puffy white clouds'}, strong perspective and depth, empty scene, no people, no characters, no animals, no text, no letters`;
 }
 
+// 2.9: a painted background for one of the Cartoons engine's places, in the look of animated explainer Shorts: a
+// detailed, stylized 3D-rendered place with depth and warm light, empty so the drawn cast can stand in it.
+const MAP_SCENES = {
+  cell: 'a small prison cell with grey block walls, a bunk bed, a steel toilet and a barred window with light coming in', cellblock: 'a long prison cell block corridor with barred cells on both sides and a guard walkway',
+  banklobby: 'a grand old bank lobby with marble floor, teller windows with brass bars and a big clock', vault: 'a bank vault with a huge round steel door, shelves of gold bars and stacks of cash',
+  spacecabin: 'inside a space station module with panels, cables, handrails and a round window showing Earth', spacetoilet: 'a tiny space station bathroom with panels, hoses and handrails',
+  control: 'a mission control room with rows of consoles, glowing monitors and a giant screen', cockpit: 'inside a spacecraft cockpit with switches, screens and a big window to space',
+  classroom: 'a school classroom with wooden desks, a green chalkboard and big windows', office: 'a busy office with desks, computers, a water cooler and city windows',
+  kitchen: 'a cozy home kitchen with a stove, fridge, cabinets and a window', diner: 'a 1950s diner with red booths, a counter with stools and a checkered floor',
+  livingroom: 'a cozy living room with a sofa, a TV, a rug, a lamp and bookshelves', bedroom: 'a bedroom with a bed, a nightstand lamp, posters and a window at night',
+  hospital: 'a hospital room with a bed, a heart monitor, an IV stand and curtains', lab: 'a science laboratory with benches, glowing flasks, microscopes and screens',
+  courtroom: 'a wooden courtroom with the judge bench, a witness stand, benches and a flag', museum: 'a museum gallery hall with framed paintings, statues on pedestals and velvet ropes',
+  castle: 'a royal throne room with a golden throne under a red canopy, red drapes, banners, candelabras and stone arches', shop: 'a small general store with shelves of colorful goods, a counter and a cash register',
+  tunnel: 'an underground mine tunnel with timber supports, lanterns, rails and an ore cart', trench: 'a World War trench with sandbags, wooden duckboards, barbed wire and a smoky sky',
+  battlefield: 'an open 18th-century battlefield with an earthwork, cannons, rail fences, tents and drifting smoke', camp: 'a camp in a pine forest clearing with tents, a campfire, logs, barrels and a wagon',
+  beach: 'a sunny beach with an umbrella, towels, palm trees and turquoise sea', desert: 'red rock canyon country with cliffs, a railroad track, telegraph poles and cacti',
+  farm: 'a farm with a red barn, hay bales, a wooden fence, crops and a tractor', railroad: 'a railroad running through a red rock canyon with gravel and sleepers, telegraph poles and a steam locomotive coming down the track',
+  road: 'a sunny two-lane highway through green countryside with a yellow center line, guardrails, roadside trees, a green highway sign gantry and cars in the distance',
+  car: 'inside a modern car seen from the passenger seat: the driver seat, the steering wheel, a glowing dashboard and the road through the windshield',
+  minecamp: 'a gold rush mining camp at the foot of a sandstone cliff, a timber-framed mine entrance, rails with an ore cart, a wooden shack, barrels and pines on the ledges',
+};
+export function mapScenePrompt(map, { night = false, line = '', topic = '' } = {}) {
+  const place = MAP_SCENES[map] || `${map} scene`;
+  const about = String(topic || '').replace(/[?!.]+$/, '').trim().slice(0, 80);
+  const clean = String(line || '').replace(/\b(naked|nude|gore|gory|blood|bloody|person|people|man|woman|men|women|he|she|they|his|her|human|child|boy|girl|body|face|character|crowd)\b/gi, '').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
+  return `Stylized 3D animated cartoon environment, high quality render like a modern animated movie, detailed painted textures, soft global illumination, ${night ? 'moonlit night, deep blue sky with a full moon, warm glowing lamps and fire' : 'warm sunny light, soft shadows'}, cinematic depth of field, vertical 9:16 composition, eye-level camera, open empty floor in the lower half, ${place}${about ? `, for a story about ${about}` : ''}${clean ? `, ${clean}` : ''}, empty scene, no people, no characters, no animals, no text, no letters, no watermark`;
+}
+
 export async function fetchPlate(prompt, opts, settings, { signal, timeout = 12000, log } = {}) {
   if (!settings || settings.imageProvider === 'none') return null;
   const ms = Math.max(2000, Math.min(35000, timeout));
@@ -337,7 +365,7 @@ export async function cloudflareImage(prompt, opts = {}, signal) {
     const res = await fetch('/api/image', {
       method: 'POST', credentials: 'same-origin', signal,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt, ...(opts.steps ? { steps: opts.steps } : {}) }),
     });
     // The server always answers 200: a picture, or JSON explaining why not.
     if (!res.ok || !/^image\//.test(res.headers.get('Content-Type') || '')) {

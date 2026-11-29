@@ -6,7 +6,7 @@ import { probeFrames, planRender } from '../../shared/budget.js';
 import { writeScript, factCheck, waitForFreeText } from './llm.js';
 import { Script, propTrigger } from './script.js';
 import { Demo } from './demo.js';
-import { fetchPlate, platePrompt, scenePrompt, mapLimit, cloudflareReady, cloudflareOn } from './images.js';
+import { fetchPlate, platePrompt, scenePrompt, mapScenePrompt, mapLimit, cloudflareReady, cloudflareOn } from './images.js';
 import { topicPictures } from './wiki.js';
 import { isSafeImage } from './safety.js';
 import { getNarrator, warmNarrator, auraUsed, serverVoiceName, speakAllLines, voiceReport, setRealVoice } from './tts.js';
@@ -16,7 +16,7 @@ import { Stage, loadFonts } from './stage.js';
 import { exportVideo } from './encoder.js';
 import { RenderLog, publishLog, measureAudio, slugName } from '../../shared/renderlog.js';
 import { FORMATS, PACES, MOODS, formatOf } from './presets.js';
-import { TownRenderer, townShots } from './town.js';
+import { TownRenderer, townShots, plateJobs, VIKING } from './town.js';
 import { markTownWeak } from './gpu.js';
 import { filmScore, cueSheet, scoreSections } from '../../shared/filmsound.js';
 import { eraOf, synthEra } from '../../shared/eramusic.js';
@@ -244,7 +244,7 @@ export class Pipeline {
 
   async ensurePlates() {
     const p = this.p;
-    if (this.town) { this.h.step('plates', 'skip', 'Drawn in code: the 3D cartoon town'); return; }
+    if (this.town) return this.townPlates();
     if (this.demo || this.s.imageProvider === 'none' || p.options.plates === false) {
       this.h.step('plates', 'skip', 'Drawn in code');
       return;
@@ -331,6 +331,32 @@ export class Pipeline {
       this.h.scene?.(i);
     });
     this.h.step('plates', 'done', `${pool.length} painted 3D scene${pool.length === 1 ? '' : 's'}`);
+  }
+
+  // 2.9: painted backgrounds for the 3D cartoon look: one picture per place (and per night) from the site's own
+  // image service, shown behind the drawn cast with the engine's camera and focus. Anything not painted in time
+  // (or with the service off or used up for the day) plays in the code-built set instead.
+  async townPlates() {
+    const p = this.p;
+    p.townPlates ||= new Map();
+    if (this.demo || this.s.imageProvider === 'none' || p.options.plates === false) { this.h.step('plates', 'skip', 'Code-built places'); return; }
+    const theme = VIKING.test(`${p.script?.title || ''} ${p.topic || ''} ${(p.script?.scenes || []).map(x => x.narration || '').join(' ')}`) ? 'viking' : 'town';
+    const jobs = plateJobs(p.script, theme).filter(j => !p.townPlates.has(j.key)).slice(0, 8);
+    if (!jobs.length) { this.h.step('plates', p.townPlates.size ? 'done' : 'skip', p.townPlates.size ? `${p.townPlates.size} painted places` : 'Code-built places (the town)'); return; }
+    await cloudflareReady();
+    if (!cloudflareOn()) { this.h.step('plates', 'skip', 'Code-built places (the painted backgrounds need the site picture service)'); return; }
+    this.h.step('plates', 'active', `Painting ${jobs.length} place${jobs.length === 1 ? '' : 's'}…`);
+    const deadline = performance.now() + 80000;
+    let done = 0;
+    await mapLimit(jobs, 2, async (j) => {
+      if (this.signal.aborted || performance.now() > deadline) return;
+      const prompt = mapScenePrompt(j.map, { night: j.night, line: j.line, topic: p.topic });
+      const bmp = await fetchPlate(prompt, { width: 1024, height: 1024, steps: 6 }, this.s, { signal: this.signal, timeout: 25000, log: (m) => this.log(m) }).catch(() => null);
+      if (bmp) { p.townPlates.set(j.key, bmp); done++; this.h.step('plates', 'active', `${done} of ${jobs.length} places painted…`); this.log(`Painted the ${j.map}${j.night ? ' at night' : ''}.`); }
+    });
+    if (this.signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+    const n = p.townPlates.size;
+    this.h.step('plates', n ? 'done' : 'warn', n ? `${n} painted place${n === 1 ? '' : 's'}${done < jobs.length ? `; ${jobs.length - done} in code-built sets` : ''}` : 'Code-built places: the picture service did not answer');
   }
 
   async ensureVoice() {
@@ -452,7 +478,7 @@ export class Pipeline {
       // The live preview renders at half size (fast on any computer); the export at the output size.
       const out = outputSize(this.p.options, this.s), even = (n) => Math.round(n / 2) * 2;
       const { width, height } = size || { width: even(out.width / 2), height: even(out.height / 2) };
-      return new TownRenderer(canvas, { timeline: this.p.timeline, script: this.p.script, W: width, H: height, captions: true, preview: !size, punch: this.s.captionStyle === 'punch', glow: this.s.glow !== false });
+      return new TownRenderer(canvas, { plates: this.p.townPlates, timeline: this.p.timeline, script: this.p.script, W: width, H: height, captions: true, preview: !size, punch: this.s.captionStyle === 'punch', glow: this.s.glow !== false });
     }
     const stage = new Stage(canvas);
     stage.setView({

@@ -74,7 +74,9 @@ async function image(request, env) {
   if (!prompt) return json({ ok: false, error: 'No prompt' });
   try {
     // FLUX.1 schnell accepts only prompt and steps (a "seed" is refused).
-    const out = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt, steps: 4 });
+    // 2.9: background plates ask for more steps (cleaner detail); 4 by default, never more than the model's 8
+    const steps = Math.max(1, Math.min(8, Math.round(Number(body.steps) || 4)));
+    const out = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt, steps });
     const b64 = out?.image;
     if (!b64) return json({ ok: false, error: 'No picture came back' });
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
