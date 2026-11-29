@@ -1,6 +1,6 @@
 // src/toon.ts
 var INK = "#241726";
-var SKIN = "#ffe2c2";
+var SKIN = "#fbfaf6";
 var WHITE = "#ffffff";
 var MOUTH = "#5a1e28";
 var TONGUE = "#e86e78";
@@ -37,7 +37,7 @@ var curve = (a, k, b, n = 10) => {
 };
 var RIFLEMAN = { jacket: "#357650", pants: "#3d4440", boots: INK, hat: "shako", belt: "#f1efe6", buttons: "#d9dde0", rifle: true };
 var OFFICER = { ...RIFLEMAN, hat: "shako_tall", buttons: "#e8c45a", sash: "#c0353a", sword: true, moustache: "#4a3020", rifle: false, belt: null, build: "stout" };
-var SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
+var SKINS = [SKIN, "#f7f4ee", "#fbfaf6", "#f3efe7"];
 var townsfolk = (v = 0) => {
   const coats = ["#3f6fb5", "#8c3b4a", "#5d7a3a", "#b5653f", "#2f5f6a", "#7b5ac9"];
   const o = { jacket: coats[v % 6], pants: "#3b3f52", boots: "#4a3426", skin: SKINS[v % 4] };

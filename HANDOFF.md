@@ -379,6 +379,25 @@ Tests: v22-visuals (unit).
 - Tests: v27-worlds (4); 345 unit tests pass. Test page `tools/tests/z3d/worlds.html?world=farm`; proof script
   `tools/tests/proof/blocky-places.json`.
 
+## Loomy 2.8 (2026-11-29: closer to the reference shorts)
+
+- Cartoons engine (`tools/c3d-src/src`, rebuilt with `npm run build`):
+  - `toon.ts`: SKIN/SKINS are near-white (white round heads, the house style).
+  - `sets.ts`: textures `strata`, `gravel`, `damask`, `drape`, `sign`, `plank`; `P2` props `cliff`, `horizon`,
+    `railroad`, `locomotive`, `pole`, `mineEntrance`, `shack`, `flag`, `wagon`, `canopy`, `candelabra`, `arch`; a
+    detailed `throne`. Rebuilt `castle` (throne room), `camp`, `desert` (canyon with track); new maps `railroad`
+    (canyon + steam train) and `minecamp` (cliff, mine mouth with sign, rails, ore cart, shack). In set coordinates
+    +x shows on the LEFT of the frame (the lens looks along +z).
+  - `tmpl.ts` depth of field stronger in close/medium shots (talk 22, two 16, react 28, insert 30); `driver.ts`
+    maxCoC 34.
+  - `lights.ts`/`grade.ts`/`world.ts`/`cast.ts`: a `night` light (moon low in front, blue sky, cool cards; moon
+    drawn with the sun disc). `cartoon/js/town.js` picks it for outdoor lines with night words (NIGHT_RE) or a
+    night set (was golden).
+- `cartoon/js/maps.js`: rules for minecamp (gold rush, prospector, salting, claims) and railroad (train, tracks,
+  station) before the tunnel rule; BUSY lists. Outdoor-map sets in town.js/auto3d.js; blocky mapping.
+- Tests: v28-refstyle (3); l5-cartoon-town expects night light. 348 unit tests pass.
+  Proof shot lists: `tools/tests/proof/ref-rick*.json`.
+
 ## Remaining work
 
 - Not checked from the sandbox: the live site itself (its host is blocked here) and a real 10-15 min

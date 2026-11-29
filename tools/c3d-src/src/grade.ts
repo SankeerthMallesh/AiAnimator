@@ -166,11 +166,17 @@ export const GRADE_GOLDEN2: GradeParams = {
   tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
   vig: [0.2, 0.4],
 };
-export const GRADES: Record<"day" | "golden" | "indoor", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, indoor: GRADE_DAY2 };
+export const GRADE_NIGHT: GradeParams = {
+  ky: [0, 0.08, 0.22, 0.5, 0.78, 0.92, 1],
+  sat: [1.0, 1.06, 1.1],
+  tintS: [0.03, -0.004], tintM: [0, 0], tintH: [-0.01, 0.006],
+  vig: [0.28, 0.36],
+};
+export const GRADES: Record<"day" | "golden" | "indoor" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, indoor: GRADE_DAY2, night: GRADE_NIGHT };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "golden" | "indoor", number> = { day: 1, golden: 1, indoor: 1 };
+export const GRADE_STRENGTH: Record<"day" | "golden" | "indoor" | "night", number> = { day: 1, golden: 1, indoor: 1, night: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: "day" | "golden") {
   const tag = fx as unknown as { _light?: string };

@@ -89,24 +89,25 @@ export function frameAt(s: TSpec, t: number): TFrame {
   const who = (i: number) => s.cast[i % Math.max(1, s.cast.length)] ?? i;
   const onset = (a: number) => t >= a;
   // framing: [lens distance, lens height, look height, fov, side offset of the look, depth of field]
+  // 2.8: a film's shallow focus: the place goes soft behind whoever the shot is about (wide shots stay sharp)
   let dist = 3.2, h = 1.5, lookY = 1.3, fov = 36, lookSide = 0, cInf = 8;
   switch (s.kind) {
     case "talk": {
       const [x, z] = at(0, 0);
       people.push({ look: who(0), x, z, expr: face(s.pose === "stand" ? "talk" : s.pose, 0), wave: s.pose === "talk" && talking ? Math.sin(t * 5) * 0.6 : undefined });
-      dist = 3.0; h = 1.55; lookY = 1.35; fov = 34; cInf = 9; break;
+      dist = 3.0; h = 1.55; lookY = 1.35; fov = 34; cInf = 22; break;
     }
     case "two": {
       const [ax, az] = at(-0.62, 0), [bx, bz] = at(0.62, -0.15);
       people.push({ look: who(0), x: ax, z: az, expr: face("talk", 0), facing: 1 });
       people.push({ look: who(1), x: bx, z: bz, expr: onset(dur * 0.4) ? FACE[s.pose] || "smile" : "smile", facing: -1 });
-      dist = 4.4; h = 1.6; lookY = 1.25; fov = 38; cInf = 6; break;
+      dist = 4.4; h = 1.6; lookY = 1.25; fov = 38; cInf = 16; break;
     }
     case "react": {
       const [x, z] = at(0, 0);
       people.push({ look: who(0), x, z, expr: onset(0.15) ? FACE[s.pose === "talk" ? "surprised" : s.pose] || "shock" : "neutral" });
       if (s.pose === "surprised" || s.pose === "flinch") effects.push({ kind: "stars", x: x + rx * 0.05, y: my + 2.2, z, u: clamp01((t - 0.15) / 0.5), size: 0.8 });
-      dist = 2.5; h = 1.7; lookY = 1.72; fov = 32; cInf = 13; break;
+      dist = 2.5; h = 1.7; lookY = 1.72; fov = 32; cInf = 28; break;
     }
     case "insert": {
       // 2.1: the close-up of what the hands are doing, big in front of the lens; the lead stands soft behind it
@@ -114,26 +115,26 @@ export function frameAt(s: TSpec, t: number): TFrame {
       const [x, z] = at(0, 0), [ix, iz] = at(0.03, 0.95), [a0, it = ""] = (s.act || "hold").split(":");
       people.push({ look: who(0), x, z, expr: (s.expr as Expr) || "neutral", act: "clap", k: 1 });
       effects.push({ kind: "insert", x: ix, y: my + 1.12, z: iz, u: beatOf(s.act || "hold", t), size: 0.42, act: a0, item: it, label: s.label || "", look: who(0) });
-      dist = 2.0; h = 1.2; lookY = 1.12; fov = 34; cInf = 14; break;
+      dist = 2.0; h = 1.2; lookY = 1.12; fov = 34; cInf = 30; break;
     }
     case "walk": {
       const d = lerp(-3.2, 0, clamp01(t / dur));
       const [x, z] = at(0, d);
       people.push({ look: who(0), x, z, expr: face("talk", 0), walk: t * 0.9 });
-      dist = 4.6; h = 1.6; lookY = 1.2; fov = 38; cInf = 5; break;
+      dist = 4.6; h = 1.6; lookY = 1.2; fov = 38; cInf = 8; break;
     }
     case "point": {
       const [x, z] = at(0.22, 0), [sx, sz] = at(-0.62, -0.3);
       people.push({ look: who(0), x, z, expr: face("point", 0), wave: onset(0.3) ? 0.9 : undefined, facing: -1 });
       effects.push({ kind: "burst", x: sx, y: my + 1.7, z: sz, u: clamp01((t - 0.35) / 0.45), size: 1.0 });
-      dist = 4.6; h = 1.55; lookY = 1.35; fov = 36; lookSide = -0.15; cInf = 7; break;
+      dist = 4.6; h = 1.55; lookY = 1.35; fov = 36; lookSide = -0.15; cInf = 11; break;
     }
     case "group": {
       [[-1.05, -0.35], [0, 0], [1.05, -0.35]].forEach(([r, d], i) => {
         const [x, z] = at(r, d), cheer = s.pose === "cheer" || s.pose === "talk";
         people.push({ look: who(i), x, z, expr: cheer ? "laugh" : FACE[s.pose] || "smile", wave: cheer ? Math.sin(t * 9 + i * 1.3) : undefined, hop: cheer ? Math.max(0, Math.sin(t * 7 + i)) * 0.16 : 0 });
       });
-      dist = 6.0; h = 1.8; lookY = 1.2; fov = 40; cInf = 4; break;
+      dist = 6.0; h = 1.8; lookY = 1.2; fov = 40; cInf = 7; break;
     }
     default: { // wide: the place with the cast small in it
       const n = Math.min(2, Math.max(1, s.cast.length));

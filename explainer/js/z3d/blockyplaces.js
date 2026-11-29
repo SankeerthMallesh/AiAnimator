@@ -6,7 +6,7 @@ export const ROOMS = ['house', 'classroom', 'diner', 'lab', 'hospital', 'shop', 
 export const WORLDS = [...OUTDOOR, ...ROOMS];
 
 // ---------- which world a scene plays in ----------
-const FROM_MAP = { cell: 'prison', cellblock: 'prison', banklobby: 'bank', vault: 'bank', spacecabin: 'lab', spacetoilet: 'lab', control: 'lab', cockpit: 'lab', classroom: 'classroom', office: 'office', kitchen: 'house', diner: 'diner', livingroom: 'house', bedroom: 'house', hospital: 'hospital', lab: 'lab', courtroom: 'office', museum: 'museum', castle: 'castle', shop: 'shop', tunnel: 'mine', trench: 'park', battlefield: 'park', camp: 'forest', beach: 'beach', desert: 'desert', farm: 'farm' };
+const FROM_MAP = { cell: 'prison', cellblock: 'prison', banklobby: 'bank', vault: 'bank', spacecabin: 'lab', spacetoilet: 'lab', control: 'lab', cockpit: 'lab', classroom: 'classroom', office: 'office', kitchen: 'house', diner: 'diner', livingroom: 'house', bedroom: 'house', hospital: 'hospital', lab: 'lab', courtroom: 'office', museum: 'museum', castle: 'castle', shop: 'shop', tunnel: 'mine', trench: 'park', battlefield: 'park', camp: 'forest', beach: 'beach', desert: 'desert', farm: 'farm', railroad: 'desert', minecamp: 'mine' };
 const WORDS = [
   ['mine', /\b(mine|mines|miners?|cave|caves|tunnel|underground|basement|cellar|gold rush)\b/i], ['prison', /\b(prison|jail|cell|inmates?|guards?|escape[ds]?)\b/i],
   ['bank', /\b(bank|vault|robbery|robbers?|teller|safe)\b/i], ['hospital', /\b(hospital|doctor|nurse|patient|sick|surgery)\b/i],

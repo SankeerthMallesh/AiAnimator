@@ -1,0 +1,8 @@
+[{"start": 0, "end": 3, "kind": "two", "place": "camp", "cast": [0, 1], "pose": "stand", "camera": "push-in", "light": "day", "seed": 3, "mapSeed": 2, "words": [], "act": "read:news", "label": "Millionaire due tomorrow"},
+ {"start": 3, "end": 6, "kind": "insert", "place": "camp", "cast": [0], "pose": "stand", "camera": "push-in", "light": "day", "seed": 1, "mapSeed": 2, "words": [], "act": "read", "label": "Millionaire due tomorrow"},
+ {"start": 6, "end": 9, "kind": "wide", "place": "castle", "cast": [0, 1, 2], "pose": "stand", "camera": "push-in", "light": "indoor", "seed": 4, "mapSeed": 3, "words": [], "act": "", "label": ""},
+ {"start": 9, "end": 12, "kind": "insert", "place": "office", "cast": [0], "pose": "stand", "camera": "push-in", "light": "indoor", "seed": 1, "mapSeed": 2, "words": [], "act": "press", "label": "Fire employee"},
+ {"start": 12, "end": 15, "kind": "talk", "place": "desert", "cast": [0], "pose": "stand", "camera": "orbit", "light": "day", "seed": 5, "mapSeed": 2, "words": [], "act": "dig", "label": ""},
+ {"start": 15, "end": 18, "kind": "group", "place": "camp", "cast": [0, 1, 2], "pose": "stand", "camera": "push-in", "light": "golden", "seed": 6, "mapSeed": 2, "words": [], "act": "", "label": ""},
+ {"start": 18, "end": 21, "kind": "talk", "place": "shop", "cast": [0], "pose": "stand", "camera": "push-in", "light": "indoor", "seed": 7, "mapSeed": 2, "words": [], "act": "count:cash", "label": ""},
+ {"start": 21, "end": 24, "kind": "wide", "place": "street", "cast": [0, 1], "pose": "stand", "camera": "pan-left", "light": "day", "seed": 8, "mapSeed": 2, "words": [], "act": "walk", "label": ""}]

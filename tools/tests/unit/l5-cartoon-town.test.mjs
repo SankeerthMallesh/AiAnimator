@@ -31,9 +31,9 @@ export const tests = [
     assert.ok(shots.every(s => ['town', 'bridge', 'bank', 'park'].includes(s.place)));
     assert.equal(shots.find(s => s.start >= 8.5).place, 'park');
   } },
-  { name: 'night sets are golden light, the rest daylight', fn: () => {
+  { name: 'night sets are moonlit (2.8: was golden), the rest daylight', fn: () => {
     const { shots } = townShots(timeline, script);
-    assert.deepEqual(shots.map(s => s.light), ['golden', 'day', 'day', 'golden', 'day']); // the teaser is the night scene
+    assert.deepEqual(shots.map(s => s.light), ['night', 'day', 'day', 'night', 'day']); // the teaser is the night scene
   } },
   { name: 'the cast keeps one look per character and words are on the video timeline', fn: () => {
     const { shots } = townShots(timeline, script);

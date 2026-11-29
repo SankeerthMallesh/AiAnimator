@@ -12,7 +12,17 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export const LIGHTS: Record<"day" | "golden" | "indoor", LightPreset> = {
+export const LIGHTS: Record<"day" | "golden" | "indoor" | "night", LightPreset> = {
+  // 2.8: moonlit night: cool low light from a moon in front, deep blue sky, warm glows from fires and lamps (unlit)
+  night: {
+    az: 18, el: 8,
+    lit: [0.66, 0.74, 1.05], shade: [0.15, 0.17, 0.3], lift: [0.03, 0.04, 0.09], lambert: 0.35, sideK: 0.82, term: 0.14,
+    charTint: [0.8, 0.84, 1.0], charShade: 0.84, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.82, 0.84, 0.96],
+    blob: [0.48, 0.48, 0.6], actorShadow: true,
+    top: "#0b1430", hor: "#2a3a66", skyCurve: [0.05, 0.6, 1.0], fog: "#1e2a4a", fogNear: 40, fogFar: 300, sunDisc: "#eef2ff",
+    sunCol: "#b8c8ff", sunI: 1.6, sky: "#2a3658", ground: "#3a3a48", hemiI: 0.35,
+    bias: -0.0006, normalBias: 0.03,
+  },
   day: {
     az: 75, el: 48,
     lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
@@ -52,7 +62,14 @@ export type WorldLook = {
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
 };
-export const LOOK: Record<"day" | "golden" | "indoor", WorldLook> = {
+export const LOOK: Record<"day" | "golden" | "indoor" | "night", WorldLook> = {
+  night: {
+    sky: { c: ["#3e4f80", "#2e3e70", "#20305c", "#16234a", "#0b1430"], e: [0, 4, 10, 20, 40] },
+    water: { near: "#16284e", mid: "#1c3260", far: "#3a4a78", crest: "#4a5a8a", trough: "#0c1630", glint: "#e8eeff", shade: [0.4, 0.44, 0.7] },
+    cloud: { lit: "#8a98c8", mid: "#56649a", shade: "#2e386a" },
+    bounce: [0, 0, 0.01],
+    sat: 1.02,
+  },
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },

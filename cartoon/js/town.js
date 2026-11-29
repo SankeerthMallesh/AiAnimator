@@ -22,7 +22,9 @@ const PLACE = {
 };
 const GOLDEN = new Set(['night', 'space', 'sky']);
 // 2.0: maps under the open sky keep daylight; rooms get the indoor light
-const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield']);
+// 2.8: a line that happens at night is played under the moon (outdoors; rooms keep their lamps)
+const NIGHT_RE = /\b(night|nights|midnight|moon\w*|moonlight|after dark|nightfall|starry|stars came)\b/i;
+const OUTDOOR_MAPS = new Set(['trench', 'camp', 'beach', 'desert', 'farm', 'battlefield', 'railroad', 'minecamp']);
 const FEEL_FACE = { happy: 'grin', smug: 'smile', shocked: 'shock', scared: 'shock', nervous: 'nervous', sad: 'pained', angry: 'stern', skeptical: 'neutral', sleepy: 'whistle' };
 const READ_FACE = { shocked: 'shock', dramatic: 'shock', excited: 'grin', amused: 'grin', happy: 'grin', tense: 'nervous', urgent: 'nervous', sad: 'pained', annoyed: 'stern', firm: 'stern', proud: 'smile', mysterious: 'smile', curious: 'smile', deadpan: 'neutral' };
 const ACT_FACE = { dig: 'stern', carry: 'grin', eat: 'smile_closed', drink: 'smile', type: 'neutral', phone: 'nervous',
@@ -113,7 +115,7 @@ export function townShots(timeline, script, theme = 'town') {
       mapSeed: seed, act, act2, extraAct, extras, expr,
       start: s.start, end: s.end, kind, place: place === 'town' && kind !== 'wide' ? 'bridge' : place,
       cast: s.cast.map(c => (typeof c === 'number' ? c : ids.length + (k % 3))), pose: s.pose, camera: s.camera,
-      light: map ? (OUTDOOR_MAPS.has(map) ? 'day' : 'indoor') : GOLDEN.has(set) ? 'golden' : 'day', seed: s.seed, words: (s.words || []).map(w => ({ start: (sc?.start || 0) + w.start, end: (sc?.start || 0) + w.end })),
+      light: map && !OUTDOOR_MAPS.has(map) ? 'indoor' : (set === 'night' || NIGHT_RE.test(String(sc?.narration || ''))) ? 'night' : map ? 'day' : GOLDEN.has(set) ? 'golden' : 'day', seed: s.seed, words: (s.words || []).map(w => ({ start: (sc?.start || 0) + w.start, end: (sc?.start || 0) + w.end })),
       effect: s.effect, icon: s.icon, teaser: !!s.teaser,
       line: String(sc?.narration || ''), own: !!actFor(sc || {}, '', k),
     };

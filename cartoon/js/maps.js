@@ -4,7 +4,7 @@
 
 export const MAPS = ['cell', 'cellblock', 'banklobby', 'vault', 'spacecabin', 'spacetoilet', 'control', 'cockpit', 'classroom', 'office',
   'kitchen', 'diner', 'livingroom', 'bedroom', 'hospital', 'lab', 'courtroom', 'museum', 'castle', 'shop', 'tunnel', 'trench', 'battlefield', 'camp',
-  'beach', 'desert', 'farm'];
+  'beach', 'desert', 'farm', 'railroad', 'minecamp'];
 /** the riverside town's own places (street = the bank by the bridge) */
 export const TOWN = ['street', 'park', 'bridge'];
 export const ACTS = ['sit', 'sleep', 'dig', 'eat', 'drink', 'type', 'phone', 'carry', 'walk', 'run', 'point', 'cheer', 'think', 'stand',
@@ -25,6 +25,9 @@ const RULES = [
   [/\b(banks?|teller|loan|deposit\w*|withdraw\w*)\b/, 'banklobby'],
   [/\b(guards?|warden|cell ?block|patrol\w*|headcount|lockdown|search\w*)\b/, (t, all) => (/\b(prison|jail|inmates?|cells?)\b/.test(all) ? 'cellblock' : '')],
   [/\b(prison\w*|jail\w*|inmates?|cells?|behind bars|locked up|sentenced|convict\w*)\b/, 'cell'],
+  // 2.8: the gold rush above ground (a mine camp in a canyon), then railroads and trains
+  [/\b(gold rush|prospect\w*|mining camp|mining town|salt(ed|ing)|claims?|boomtown|gold mine)\b/, 'minecamp'],
+  [/\b(railroads?|railways?|trains?|locomotives?|tracks?|train station|conductors?|caboose)\b/, 'railroad'],
   [/\b(tunnel\w*|mines?|miners?|mining|underground|cave|dug|digging)\b/, 'tunnel'],
   [/\b(space station|\biss\b|astronauts?|orbit\w*|zero gravity|weightless|floating)\b/, 'spacecabin'],
   // 2.2: the world wars are trenches; every older battle (and a battle with no era) is an open battlefield with armies
@@ -134,6 +137,7 @@ const BUSY = {
   castle: ['sit', 'hold:gold', 'point', 'salute'], shop: ['count', 'hold:box', 'lift:box', 'sweep'], tunnel: ['dig', 'hold:flashlight', 'look', 'lift:box'],
   trench: ['look', 'salute', 'dig', 'hold:map'], battlefield: ['aim', 'point', 'salute', 'aim'], camp: ['sit', 'hold:map', 'eat', 'look'], beach: ['sit', 'look', 'drink', 'wave'],
   desert: ['look', 'hold:map', 'sit', 'drink'], farm: ['sweep', 'lift:box', 'hold:tool', 'sit'],
+  railroad: ['look', 'point', 'lift:box', 'hold:tool'], minecamp: ['read', 'dig', 'hold:gold', 'look'],
   street: ['walk', 'phone', 'hold:box', 'wave'], park: ['walk', 'sit', 'read', 'wave'], bridge: ['walk', 'look', 'point', 'phone'],
 };
 /** the thing in the hand for a holding action: the line's own words, else what the place has to hand */

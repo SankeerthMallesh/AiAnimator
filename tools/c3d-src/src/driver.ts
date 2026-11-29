@@ -44,7 +44,7 @@ class View {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.ink = new InkPass(this.scene, this.camera);
     this.composer.addPass(this.ink as any);
-    this.lens = new LensBlur({ maxCoC: 24, nearScale: 1.2 });
+    this.lens = new LensBlur({ maxCoC: 34, nearScale: 1.2 });
     this.composer.addPass(new EffectPass(this.camera, this.lens.pre));
     this.composer.addPass(new EffectPass(this.camera, this.lens.main));
     this.grade = new GradeEffect(GRADES.day, GRADE_STRENGTH.day);

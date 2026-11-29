@@ -1151,10 +1151,50 @@ var P_ = {
     P(g, w, h, art, x, y, z - 0.035);
   },
   throne(g, x, z) {
-    B(g, 1, 0.5, 0.9, C("#b8892f"), x, 0.2, z);
-    B(g, 1, 1.8, 0.2, C("#c8102e"), x, 0.2, z + 0.4);
-    B(g, 0.8, 0.12, 0.7, C("#c8102e"), x, 0.7, z);
-    B(g, 1.2, 0.2, 1.4, C("#8a7a66"), x, 0, z);
+    const gold = C("#c9a13b"), red = T2("tuft", 256, 256, (c) => {
+      c.fillStyle = "#b8182e";
+      c.fillRect(0, 0, 256, 256);
+      c.fillStyle = "rgba(0,0,0,0.25)";
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+        c.beginPath();
+        c.arc(i * 32 + j % 2 * 16 + 8, j * 32 + 8, 3, 0, TAU2);
+        c.fill();
+      }
+      c.strokeStyle = "rgba(255,255,255,0.08)";
+      c.lineWidth = 2;
+      for (let k = -256; k < 512; k += 32) {
+        c.beginPath();
+        c.moveTo(k, 0);
+        c.lineTo(k + 256, 256);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(k + 256, 0);
+        c.lineTo(k, 256);
+        c.stroke();
+      }
+    });
+    B(g, 1.3, 0.45, 1, gold, x, 0.25, z);
+    B(g, 1.1, 0.12, 0.85, red, x, 0.7, z - 0.02);
+    B(g, 1.4, 2.6, 0.24, gold, x, 0.25, z + 0.48);
+    P(g, 1.05, 2.1, red, x, 1.55, z + 0.35);
+    for (const sx of [-1, 1]) {
+      B(g, 0.16, 0.9, 0.9, gold, x + sx * 0.62, 0.25, z);
+      B(g, 0.2, 3.2, 0.2, gold, x + sx * 0.72, 0.25, z + 0.48);
+      const f = mesh(new THREE4.ConeGeometry(0.13, 0.4, 8), gold);
+      f.position.set(x + sx * 0.72, 3.65, z + 0.48);
+      g.add(f);
+    }
+    const top = mesh(new THREE4.ConeGeometry(0.75, 0.7, 4), gold);
+    top.position.set(x, 3.2, z + 0.48);
+    top.rotation.y = Math.PI / 4;
+    top.scale.z = 0.25;
+    g.add(top);
+    S(g, 0.12, gold, x, 3.65, z + 0.48);
+    const crest = mesh(new THREE4.CylinderGeometry(0.26, 0.2, 0.05, 6), C("#2f4fa8"));
+    crest.rotation.x = Math.PI / 2;
+    crest.position.set(x, 2.1, z + 0.32);
+    g.add(crest);
+    B(g, 1.8, 0.25, 1.6, C("#8a7a66"), x, 0, z);
   },
   banner(g, x, y, z, col = "#c8102e") {
     P(g, 0.7, 1.6, C(col), x, y, z - 0.02);
@@ -1216,6 +1256,275 @@ var P_ = {
   handrail(g, x0, x1, y, z, col = "#e8823a") {
     B(g, x1 - x0, 0.06, 0.06, C(col), (x0 + x1) / 2, y, z);
     for (const x of [x0 + 0.1, x1 - 0.1]) B(g, 0.05, 0.12, 0.12, C("#5a6270"), x, y - 0.06, z + 0.04);
+  }
+};
+var strata = (a, b, c) => (g, r) => {
+  const W = 512, H = 512;
+  let y = 0;
+  while (y < H) {
+    const h = 18 + r() * 46;
+    g.fillStyle = [a, b, c][Math.floor(r() * 3)];
+    g.fillRect(0, y, W, h + 2);
+    g.fillStyle = "rgba(0,0,0,0.10)";
+    g.fillRect(0, y + h - 4, W, 4);
+    y += h;
+  }
+  g.strokeStyle = "rgba(110,50,25,0.28)";
+  g.lineWidth = 2.5;
+  for (let k = 0; k < 26; k++) {
+    g.beginPath();
+    let x = r() * W, yy = r() * H;
+    g.moveTo(x, yy);
+    for (let s2 = 0; s2 < 5; s2++) {
+      x += (r() - 0.5) * 40;
+      yy += 12 + r() * 30;
+      g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  for (let k = 0; k < 400; k++) {
+    g.fillStyle = `rgba(255,240,220,${0.04 + r() * 0.06})`;
+    g.fillRect(r() * W, r() * H, 2 + r() * 4, 1 + r() * 2);
+  }
+};
+var gravel = (base) => (g, r) => {
+  g.fillStyle = base;
+  g.fillRect(0, 0, 512, 512);
+  const cols = ["#9a8a78", "#b8a48c", "#7d6e60", "#c9b59a", "#6b5e52", "#a5826a"];
+  for (let k = 0; k < 1500; k++) {
+    g.fillStyle = cols[k % cols.length];
+    g.beginPath();
+    g.ellipse(r() * 512, r() * 512, 3 + r() * 7, 2 + r() * 5, r() * 3, 0, TAU2);
+    g.fill();
+  }
+};
+var damask = (bg, fg) => (g) => {
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 512, 512);
+  g.fillStyle = fg;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+    const x = i * 85 + j % 2 * 42 + 20, y = j * 85 + 20;
+    g.beginPath();
+    g.ellipse(x, y, 5, 13, 0, 0, TAU2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(x - 9, y + 4, 4, 9, 0.8, 0, TAU2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(x + 9, y + 4, 4, 9, -0.8, 0, TAU2);
+    g.fill();
+    g.fillRect(x - 10, y + 9, 20, 3);
+  }
+};
+var drape = (base) => (g) => {
+  for (let x = 0; x < 512; x++) {
+    const k = 0.5 + 0.5 * Math.sin(x / 512 * TAU2 * 7);
+    const c = new THREE4.Color(base);
+    c.offsetHSL(0, 0, (k - 0.5) * 0.18);
+    g.fillStyle = `#${c.getHexString()}`;
+    g.fillRect(x, 0, 1, 512);
+  }
+};
+var sign = (text, bg = "#6b4a2e", fg = "#f4e6c4") => (g) => {
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = "rgba(0,0,0,0.35)";
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, 502, 118);
+  g.fillStyle = fg;
+  g.font = "800 64px Georgia, serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, 256, 68);
+};
+var plank = (a, b) => (g, r) => {
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? a : b;
+    g.fillRect(i * 64, 0, 64, 512);
+    g.fillStyle = "rgba(0,0,0,0.22)";
+    g.fillRect(i * 64, 0, 3, 512);
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = "rgba(60,35,20,0.18)";
+      g.fillRect(i * 64 + 8 + r() * 46, r() * 512, 2, 30 + r() * 60);
+    }
+  }
+};
+var P2 = {
+  /** a canyon wall across the back: stacked rock with a ragged top, ledges with small pines */
+  cliff(g, x0, x1, z, h, r, cols = ["#ec7a3c", "#dc6630", "#f4934e"]) {
+    const m = T2("strata" + cols[0], 512, 512, strata(...cols), 2, 2);
+    for (let x = x0; x < x1; ) {
+      const w = 3 + r() * 4, hh = h * (0.75 + r() * 0.4), d = 3 + r() * 2;
+      B(g, w, hh, d, m, x + w / 2, 0, z + r() * 1.6, -0.45 + r() * 0.5);
+      x += w * 0.8;
+    }
+    for (let k = 0; k < Math.floor((x1 - x0) / 4); k++) {
+      const x = x0 + 2 + r() * (x1 - x0 - 4), y = h * (0.3 + r() * 0.4);
+      B(g, 2 + r() * 2, 0.4, 1.2, m, x, y, z - 1.2);
+      if (r() < 0.7) {
+        const pg = new THREE4.Group();
+        pg.position.y = y + 0.4;
+        g.add(pg);
+        P_.pine(pg, x + (r() - 0.5), z - 1.2, 0.5 + r() * 0.3);
+      }
+    }
+  },
+  /** far mountains and clouds, so an outdoor place never ends in empty sky */
+  horizon(g, z, r, col = "#9fb4c8") {
+    for (let k = 0; k < 9; k++) {
+      const h = 6 + r() * 7;
+      const c = mesh(new THREE4.ConeGeometry(18 + r() * 12, h, 9), C(col), false);
+      c.position.set(-70 + k * 17 + r() * 8, h / 2 - 0.5, z + 25 + r() * 15);
+      c.scale.z = 0.45;
+      g.add(c);
+    }
+    for (let k = 0; k < 6; k++) {
+      const cl = new THREE4.Group();
+      for (let q = 0; q < 4; q++) {
+        const s3 = mesh(new THREE4.SphereGeometry(1.6 + r() * 1.4, 14, 10), C("#ffffff"), false);
+        s3.position.set(q * 1.8, q % 2 * 0.6, 0);
+        s3.scale.y = 0.6;
+        cl.add(s3);
+      }
+      cl.position.set(-40 + k * 15 + r() * 8, 14 + r() * 8, z + 6);
+      g.add(cl);
+    }
+  },
+  /** a railroad running away from the lens: gravel bed, sleepers, two shiny rails */
+  railroad(g, x, z0, z1) {
+    P(g, 3, z1 - z0, T2("gravel", 512, 512, gravel("#8a7a68"), 2, (z1 - z0) / 3), x, 0.012, (z0 + z1) / 2, 0, -Math.PI / 2);
+    for (let z = z0; z < z1; z += 0.6) B(g, 2.4, 0.1, 0.24, C("#6b4a2e"), x, 0, z, 0, false);
+    for (const dx of [-0.72, 0.72]) {
+      B(g, 0.1, 0.14, z1 - z0, C("#9aa0a8"), x + dx, 0.1, (z0 + z1) / 2);
+      B(g, 0.06, 0.03, z1 - z0, C("#e6eaef"), x + dx, 0.24, (z0 + z1) / 2, 0, false);
+    }
+  },
+  /** an old steam locomotive coming down the track toward the lens, lamp lit */
+  locomotive(g, x, z) {
+    const f = new THREE4.Group();
+    f.position.set(x, 0, z);
+    g.add(f);
+    const black = C("#20242b"), red = C("#b8322a"), brass = C("#c9a13b");
+    const boiler = mesh(new THREE4.CylinderGeometry(0.85, 0.85, 4.2, 24), black);
+    boiler.rotation.x = Math.PI / 2;
+    boiler.position.set(0, 1.75, 0.6);
+    f.add(boiler);
+    Cy(f, 0.86, 0.86, 0.3, C("#3a3f48"), 0, 0.89, -1.5, 24).rotation.x = Math.PI / 2;
+    Cy(f, 0.28, 0.42, 1.1, black, 0, 2.5, -0.8, 16);
+    Cy(f, 0.46, 0.46, 0.18, black, 0, 3.6, -0.8, 16);
+    S(f, 0.35, brass, 0, 2.65, 0.6, 0.9);
+    B(f, 2.1, 2.2, 1.8, red, 0, 1, 3.2);
+    B(f, 2.3, 0.18, 2, black, 0, 3.2, 3.2);
+    const lamp = mesh(new THREE4.CylinderGeometry(0.3, 0.3, 0.12, 20), glowCol("#fff2b0"), false);
+    lamp.rotation.x = Math.PI / 2;
+    lamp.position.set(0, 2.25, -1.72);
+    f.add(lamp);
+    B(f, 0.7, 0.5, 0.4, black, 0, 2, -1.55);
+    for (let k = -3; k <= 3; k++) {
+      const bar = B(f, 0.06, 0.7, 0.06, red, k * 0.24, 0.05, -1.9);
+      bar.rotation.x = -0.5;
+    }
+    for (const dz of [-0.6, 0.6, 1.8]) for (const dx of [-0.8, 0.8]) {
+      const w = mesh(new THREE4.CylinderGeometry(0.5, 0.5, 0.12, 20), C("#7a2a22"));
+      w.rotation.z = Math.PI / 2;
+      w.position.set(dx, 0.5, dz);
+      f.add(w);
+    }
+    const smoke = new THREE4.Group();
+    f.add(smoke);
+    for (let k = 0; k < 7; k++) {
+      const p = mesh(new THREE4.SphereGeometry(0.5 + k * 0.25, 12, 10), C(k < 3 ? "#3a3a40" : "#5a5a62"), false);
+      p.position.set((k % 2 - 0.5) * 0.4, 4.1 + k * 0.75, -0.8 + k * 0.5);
+      smoke.add(p);
+    }
+    return f;
+  },
+  pole(g, x, z) {
+    Cy(g, 0.07, 0.09, 5, C("#5a4030"), x, 0, z, 8);
+    B(g, 1.4, 0.1, 0.1, C("#5a4030"), x, 4.5, z);
+    for (const dx of [-0.55, 0, 0.55]) S(g, 0.06, C("#e8f0ff"), x + dx, 4.62, z);
+  },
+  /** a dark mine mouth in a rock face, timber-framed, with its painted sign */
+  mineEntrance(g, x, z, name = "GOLD MINE") {
+    P(g, 2.2, 2.6, glowCol("#0c0806"), x, 1.3, z - 0.02);
+    for (const dx of [-1.2, 1.2]) B(g, 0.28, 2.9, 0.3, C("#7a5232"), x + dx, 0, z - 0.1);
+    B(g, 2.8, 0.3, 0.32, C("#7a5232"), x, 2.85, z - 0.1);
+    P(g, 2.4, 0.6, GLOW("sign_" + name, 512, 128, sign(name)), x, 3.55, z - 0.2);
+  },
+  shack(g, x, z, ry = 0) {
+    const f = new THREE4.Group();
+    f.position.set(x, 0, z);
+    f.rotation.y = ry;
+    g.add(f);
+    const wood = T2("plank", 512, 512, plank("#8a5a3c", "#7a4f33"), 2, 1);
+    B(f, 3.2, 2.4, 2.6, wood, 0, 0, 0);
+    const roof = B(f, 3.6, 0.14, 3, C("#5a4030"), 0, 2.5, 0);
+    roof.rotation.x = 0.18;
+    P(f, 0.8, 1.6, C("#3a2a20"), -0.7, 0.8, -1.32);
+    P(f, 0.8, 0.6, glowCol("#ffd58a"), 0.8, 1.5, -1.32);
+    B(f, 3.6, 0.1, 1.2, C("#7a5232"), 0, 0.12, -1.9);
+  },
+  flag(g, x, z, cols = ["#c8102e", "#f4f1ea", "#2f4fa8"]) {
+    Cy(g, 0.04, 0.05, 4.2, C("#d8dde4"), x, 0, z, 8);
+    cols.forEach((c, k) => B(g, 1.2, 0.22, 0.02, C(c), x + 0.62, 3.9 - k * 0.22, z));
+  },
+  wagon(g, x, z, ry = 0) {
+    const f = new THREE4.Group();
+    f.position.set(x, 0, z);
+    f.rotation.y = ry;
+    g.add(f);
+    B(f, 1.4, 0.5, 2.4, C("#8a5a3c"), 0, 0.6, 0);
+    const cover = mesh(new THREE4.CylinderGeometry(0.75, 0.75, 2.2, 16, 1, true, -Math.PI / 2, Math.PI), C("#efe6d2"));
+    cover.rotation.x = Math.PI / 2;
+    cover.position.set(0, 1.1, 0);
+    f.add(cover);
+    for (const dz of [-0.8, 0.8]) for (const dx of [-0.75, 0.75]) {
+      const w = mesh(new THREE4.CylinderGeometry(0.45, 0.45, 0.08, 16), C("#5a4030"));
+      w.rotation.z = Math.PI / 2;
+      w.position.set(dx, 0.45, dz);
+      f.add(w);
+    }
+  },
+  /** a canopy over the throne: gold crown rail, red swag and two drapes */
+  canopy(g, x, z, w = 4.2, h = 5.2) {
+    const gold = C("#c9a13b"), cloth = T2("drape", 512, 512, drape("#a8182a"), 2, 1);
+    B(g, w + 0.4, 0.4, 1.4, gold, x, h, z - 0.4);
+    for (let k = 0; k < 9; k++) {
+      const c = mesh(new THREE4.ConeGeometry(0.12, 0.35, 6), gold);
+      c.position.set(x - w / 2 + k * (w / 8), h + 0.55, z - 1);
+      g.add(c);
+    }
+    S(g, 0.32, gold, x, h + 0.75, z - 0.8);
+    for (const sx of [-1, 1]) {
+      const d = P(g, 1.1, h - 0.2, cloth, x + sx * (w / 2 - 0.2), (h - 0.2) / 2, z - 0.5);
+      d.rotation.y = Math.PI + sx * 0.25;
+    }
+    for (let k = 0; k < 3; k++) {
+      const sw = mesh(new THREE4.CylinderGeometry(0.22, 0.22, w / 3, 12, 1, true, 0, Math.PI), cloth);
+      sw.rotation.z = Math.PI / 2;
+      sw.position.set(x - w / 3 + k * (w / 3), h - 0.2, z - 1);
+      g.add(sw);
+    }
+    P(g, w - 0.6, h - 0.6, T2("damask", 512, 512, damask("#7e1420", "#d9b44a"), 3, 3), x, (h - 0.6) / 2 + 0.2, z - 0.05);
+  },
+  candelabra(g, x, z) {
+    const gold = C("#c9a13b");
+    Cy(g, 0.05, 0.12, 1.8, gold, x, 0, z, 10);
+    B(g, 0.9, 0.06, 0.06, gold, x, 1.8, z);
+    for (const dx of [-0.42, 0, 0.42]) {
+      Cy(g, 0.04, 0.04, 0.3, C("#f4eedc"), x + dx, 1.86, z, 8);
+      const fl = mesh(new THREE4.ConeGeometry(0.05, 0.14, 8), glowCol("#ffcf6a"), false);
+      fl.position.set(x + dx, 2.26, z);
+      g.add(fl);
+    }
+  },
+  arch(g, x, z, h = 5, w = 3) {
+    const stone = C("#b8b2a6");
+    B(g, 0.6, h, 0.6, stone, x - w / 2, 0, z);
+    B(g, 0.6, h, 0.6, stone, x + w / 2, 0, z);
+    const a = mesh(new THREE4.TorusGeometry(w / 2, 0.3, 8, 18, Math.PI), stone);
+    a.position.set(x, h, z);
+    g.add(a);
   }
 };
 var pick = (r, xs) => xs[Math.floor(r() * xs.length) % xs.length];
@@ -1453,18 +1762,26 @@ var MAPS = {
     return { spots: { sit: [3.8, 0.45, 0.5] } };
   },
   castle(g, r) {
-    room(g, { w: 10, zb: 5, h: 5.5, floor: T2("castfloor", 512, 512, tiles("#a8a092", "#8a8274", 4), 5, 8), wall: T2("castwall", 512, 512, blocks("#b8b2a6", "#a8a092", "#8a8274"), 3, 2), ceil: C("#6b6358") });
-    const carpet_ = mesh(new THREE4.PlaneGeometry(2, 16), C("#c8102e"), false);
+    room(g, { w: 12, zb: 6, h: 7, floor: T2("castfloor", 512, 512, tiles("#b0a89a", "#8a8274", 4), 6, 9), wall: T2("castwall", 512, 512, blocks("#bdb6a8", "#a9a193", "#8a8274"), 4, 3), ceil: C("#5a5248") });
+    const carpet_ = mesh(new THREE4.PlaneGeometry(2.2, 16), T2("rcarpet", 512, 512, carpet("#a8182a", "#7e1420"), 1, 6), false);
     carpet_.rotation.x = -Math.PI / 2;
-    carpet_.position.set(0, 0.01, -3);
+    carpet_.position.set(0, 0.012, -2.5);
     g.add(carpet_);
-    P_.throne(g, 0, 4);
-    for (const x of [-3.5, 3.5]) {
-      P_.banner(g, x, 3, 4.95, pick(r, ["#c8102e", "#2f4fa8", "#2e7d4f"]));
-      P_.torch(g, x * 0.6, 2, 4.9);
-      P_.column(g, x, 0, 5.5);
+    for (const sx of [-1.25, 1.25]) B(g, 0.12, 0.02, 16, C("#c9a13b"), sx, 5e-3, -2.5, 0, false);
+    B(g, 5.6, 0.25, 2.6, C("#9a9282"), 0, 0, 4.2);
+    B(g, 4.6, 0.25, 2, C("#a9a193"), 0, 0.25, 4.5);
+    P2.canopy(g, 0, 5.95);
+    P_.throne(g, 0, 4.6);
+    for (const sx of [-1, 1]) {
+      P2.candelabra(g, sx * 3.2, 4.2);
+      P2.arch(g, sx * 4.6, 5.7, 4.6, 1.6);
+      P_.banner(g, sx * 4.6, 3.4, 5.6, pick(r, ["#2f4fa8", "#2e7d4f", "#c8102e"]));
+      P_.torch(g, sx * 5.7, 2.4, 2);
+      P_.column(g, sx * 2.6, -1.5, 6.8);
+      P_.column(g, sx * 2.6, 2, 6.8);
     }
-    return { seated: true, front: 0.55, spots: { sit: [0, 0.82, 3.8] } };
+    P_.roundWindow(g, 0, 6.3, 5.98, 0.6, GLOW("rose", 256, 256, painting("#3e6fa8", "#e8c15a")));
+    return { seated: true, front: 0.55, spots: { sit: [0, 1, 4.4] } };
   },
   shop(g, r) {
     room(g, { w: 10, zb: 3.4, h: 3.4, floor: T2("sfloor", 512, 512, tiles("#eef0f3", "#d4d8de", 6), 5, 8), wall: T2("swall", 512, 512, blocks("#f6e6a6", "#e9876b", "#c8102e"), 3, 1), ceil: C("#f4f4f0") });
@@ -1541,12 +1858,27 @@ var MAPS = {
     return { spots: { dig: [1.2, 0, 1], sit: [-2, 0.4, 1.6] }, outdoor: true };
   },
   camp(g, r) {
-    P(g, 40, 40, T2("forestgr", 512, 512, dirt("#5f9a4a", "#4f8a3e"), 8, 8), 0, 0, 0, 0, -Math.PI / 2);
-    P_.tent(g, -2.4, 2.6, pick(r, ["#e8823a", "#3f7fd9", "#46b07a"]));
+    P(g, 70, 70, T2("forestgr", 512, 512, dirt("#6f9a4a", "#5d8a3e"), 12, 12), 0, 0, 0, 0, -Math.PI / 2);
+    P(g, 6, 6, T2("campdirt", 512, 512, dirt("#8a6a48", "#7a5a3a"), 2, 2), 0.8, 8e-3, 1.4, 0, -Math.PI / 2);
+    P2.horizon(g, 40, r, "#7f9a8a");
+    P_.tent(g, -3, 3.2, pick(r, ["#e8823a", "#3f7fd9", "#46b07a"]));
+    P_.tent(g, 4.6, 4.4, "#e8e2d0");
+    P_.tent(g, -6.5, 6.5, "#d9c9a0");
     P_.campfire(g, 0.8, 1);
     P_.log(g, 0.8, 0.2, 0);
     P_.log(g, 1.9, 1.2, 0.08);
-    for (let k = 0; k < 10; k++) P_.pine(g, -8 + k * 1.8 + r(), 6 + r() * 6, 1.1 + r() * 0.8);
+    Cy(g, 0.03, 0.03, 1.3, C("#3a3a3a"), 0.4, 0, 1, 6);
+    Cy(g, 0.03, 0.03, 1.3, C("#3a3a3a"), 1.2, 0, 1, 6);
+    B(g, 0.9, 0.04, 0.04, C("#3a3a3a"), 0.8, 1.26, 1);
+    S(g, 0.22, C("#2b2f38"), 0.8, 0.95, 1, 0.8);
+    P2.wagon(g, -4.2, 0.6, 0.5);
+    P_.barrel(g, 2.8, 2.8);
+    P_.barrel(g, 3.4, 3.2);
+    P_.crate(g, 3, 2, 0.6);
+    P_.crate(g, -2, 1.8, 0.5, "#a0703f");
+    for (let k = 0; k < 6; k++) B(g, 0.14, 0.14, 1.1, C("#7a5232"), -1.6 + k % 3 * 0.16, Math.floor(k / 3) * 0.14, 2.6);
+    P2.flag(g, 5.6, 1.6, ["#2f4fa8", "#e8c15a"]);
+    for (let k = 0; k < 18; k++) P_.pine(g, -14 + k * 1.7 + r(), 8 + r() * 10, 1.2 + r() * 0.9);
     return { seated: true, spots: { sit: [1.9, 0.32, 1.2] }, outdoor: true };
   },
   beach(g, r) {
@@ -1565,16 +1897,47 @@ var MAPS = {
     return { spots: { bed: [-1.2, 0.05, 1.2] }, outdoor: true };
   },
   desert(g, r) {
-    P(g, 50, 50, T2("dsand", 512, 512, dirt("#e8c48a", "#d9b06e"), 8, 8), 0, 0, 0, 0, -Math.PI / 2);
-    for (let k = 0; k < 6; k++) {
-      const d = S(g, 3 + r() * 2, C("#e2b56a"), -12 + k * 5, -1.5, 12 + r() * 6, 0.4);
-      d.receiveShadow = true;
-    }
+    P(g, 70, 70, T2("dsand", 512, 512, dirt("#e2b27a", "#d49e62"), 12, 12), 0, 0, 0, 0, -Math.PI / 2);
+    P2.cliff(g, -26, -4, 12, 11, r);
+    P2.cliff(g, 6, 26, 15, 13, r);
+    P2.horizon(g, 45, r, "#d9a878");
+    P2.railroad(g, 3.2, -10, 40);
+    for (const z of [2, 12, 22]) P2.pole(g, 5.4, z);
     P_.cactus(g, -2.6, 2);
-    P_.cactus(g, 3.4, 4);
-    P_.rock(g, 1.6, 1.4, 0.5, "#b8864f");
-    P_.rock(g, -4, 4, 0.7, "#a8784a");
+    P_.cactus(g, -5.4, 5);
+    P_.cactus(g, 8, 6);
+    for (let k = 0; k < 10; k++) P_.rock(g, -8 + r() * 16, 1.5 + r() * 9, 0.2 + r() * 0.5, pick(r, ["#b8864f", "#a8784a", "#c9935a"]));
     return { seated: true, front: 0.55, spots: { sit: [1.6, 0.45, 1.4] }, outdoor: true };
+  },
+  // 2.8: a canyon railroad: cliffs on both sides, the track running into the distance and a steam train on it
+  railroad(g, r) {
+    P(g, 70, 70, T2("dsand2", 512, 512, dirt("#d9a56e", "#c99058"), 12, 12), 0, 0, 0, 0, -Math.PI / 2);
+    P2.railroad(g, 0.9, -12, 60);
+    P2.locomotive(g, 0.9, 16);
+    P2.cliff(g, -30, -3.5, 10, 14, r);
+    P2.cliff(g, 5.5, 30, 12, 14, r, ["#d85a2c", "#c84c24", "#e86e38"]);
+    for (const z of [4, 14, 24, 34]) P2.pole(g, -2.6, z);
+    P_.cactus(g, 3.6, 3);
+    P_.cactus(g, -3.2, 6);
+    for (let k = 0; k < 8; k++) P_.rock(g, -6 + r() * 12, 2 + r() * 10, 0.2 + r() * 0.4, "#a8784a");
+    return { spots: { dig: [-1.4, 0, 1] }, outdoor: true };
+  },
+  // 2.8: a gold-rush mine camp: a canyon wall with the mine mouth, a rail line out of it with an ore cart, a shack, a flag
+  minecamp(g, r) {
+    P(g, 70, 70, T2("mcdirt", 512, 512, dirt("#c9a06e", "#b88c5a"), 12, 12), 0, 0, 0, 0, -Math.PI / 2);
+    P2.cliff(g, -24, 24, 8, 12, r, ["#f0a862", "#e49450", "#f7bc78"]);
+    P2.mineEntrance(g, 1.7, 7.6, pick(r, ["SURE THING MINE", "LUCKY STRIKE MINE", "GOLD MINE"]));
+    P2.railroad(g, 1.7, -8, 7.4);
+    P_.mineCart(g, 1.7, 4.6);
+    P2.shack(g, -5.2, 3.8, 0.3);
+    P2.flag(g, -2.8, 6.2);
+    P_.barrel(g, -2.6, 1.8);
+    P_.crate(g, -1.8, 2.6, 0.55);
+    P_.pickaxe(g, 4.6, 2);
+    P_.shovel(g, 4.9, 2.2);
+    for (let k = 0; k < 6; k++) P_.rock(g, 4.6 + r() * 3, 3 + r() * 3, 0.25 + r() * 0.3, "#8a7a68");
+    P_.lantern(g, 3.1, 2.4, 7.4);
+    return { spots: { dig: [1.2, 0, 1.2] }, outdoor: true };
   },
   farm(g, r) {
     P(g, 50, 50, T2("farmgr", 512, 512, dirt("#79b85a", "#6aa84f"), 8, 8), 0, 0, 0, 0, -Math.PI / 2);
