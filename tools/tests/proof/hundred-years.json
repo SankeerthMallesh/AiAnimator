@@ -1,0 +1,353 @@
+{
+ "title": "The Hundred Years' War Lasted 116 Years",
+ "youtubeTitle": "The Hundred Years' War Wasn't 100 Years 😳",
+ "thumbText": "IT LASTED 116 YEARS",
+ "description": "Kings, longbows, mud and a teenage farm girl: the Hundred Years' War (1337-1453) in under a minute.\n\nSources: Encyclopaedia Britannica, \"Hundred Years' War\"; \"Battle of Crécy\"; \"Battle of Agincourt\"; \"Joan of Arc\".",
+ "hashtags": [
+  "#shorts",
+  "#history",
+  "#medieval",
+  "#hundredyearswar"
+ ],
+ "cast": [
+  {
+   "id": "e",
+   "name": "Edward",
+   "color": "#C8102E",
+   "hat": "crown",
+   "hair": "brown",
+   "costume": "suit",
+   "outfit": "royal",
+   "acc": []
+  },
+  {
+   "id": "a",
+   "name": "Tom",
+   "color": "#3A7D3A",
+   "hat": "helmet",
+   "hair": "brown",
+   "costume": "vest",
+   "outfit": "soldier",
+   "acc": []
+  },
+  {
+   "id": "j",
+   "name": "Joan",
+   "color": "#C9CFD8",
+   "hat": "helmet",
+   "hair": "brown",
+   "costume": "vest",
+   "outfit": "soldier",
+   "acc": []
+  },
+  {
+   "id": "p",
+   "name": "Philip",
+   "color": "#2F4FA8",
+   "hat": "crown",
+   "hair": "black",
+   "costume": "suit",
+   "outfit": "royal",
+   "acc": []
+  }
+ ],
+ "scenes": [
+  {
+   "line": "The Hundred Years' War didn't last a hundred years. It lasted one hundred and sixteen.",
+   "map": "battlefield",
+   "do": "aim",
+   "set": "field",
+   "say": "a",
+   "read": "dramatic",
+   "who": [
+    {
+     "id": "a",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "smug"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "In 1337, England's King Edward the Third said the French crown was his.",
+   "map": "castle",
+   "do": "point",
+   "set": "castle",
+   "say": "e",
+   "read": "confident",
+   "who": [
+    {
+     "id": "e",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "smug"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "His mother was a French princess, so he thought his claim was better.",
+   "map": "castle",
+   "do": "hold:paper",
+   "set": "castle",
+   "say": "e",
+   "read": "curious",
+   "who": [
+    {
+     "id": "e",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "skeptical"
+    },
+    {
+     "id": "p",
+     "x": 0.65,
+     "pose": "idle",
+     "feel": "skeptical"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "But France already had a king, Philip the Sixth, and he wasn't giving it up.",
+   "map": "castle",
+   "do": "sit",
+   "set": "castle",
+   "say": "p",
+   "read": "serious",
+   "who": [
+    {
+     "id": "p",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "angry"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "In 1346, at Crécy, English archers faced a much bigger French army.",
+   "map": "battlefield",
+   "do": "aim",
+   "set": "field",
+   "say": "a",
+   "read": "tense",
+   "who": [
+    {
+     "id": "a",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "nervous"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "You see, a good longbowman could shoot about ten arrows a minute.",
+   "map": "battlefield",
+   "do": "aim",
+   "set": "field",
+   "say": "a",
+   "read": "curious",
+   "who": [
+    {
+     "id": "a",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "smug"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "The French knights charged through mud and arrows, and lost badly.",
+   "map": "battlefield",
+   "do": "panic",
+   "set": "field",
+   "say": "p",
+   "read": "dramatic",
+   "who": [
+    {
+     "id": "p",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "shocked"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "Almost seventy years later, King Henry the Fifth did it again at Agincourt.",
+   "map": "battlefield",
+   "do": "salute",
+   "set": "field",
+   "say": "e",
+   "read": "confident",
+   "who": [
+    {
+     "id": "e",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "happy"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "The night before the battle, it rained so hard the field turned to mud.",
+   "map": "camp",
+   "do": "look",
+   "set": "night",
+   "say": "a",
+   "read": "mysterious",
+   "who": [
+    {
+     "id": "a",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "nervous"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "But here's the twist: France was saved by a teenage farm girl.",
+   "map": "farm",
+   "do": "look",
+   "set": "field",
+   "say": "j",
+   "read": "dramatic",
+   "who": [
+    {
+     "id": "j",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "happy"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "Joan of Arc said voices told her to help the French king.",
+   "map": "castle",
+   "do": "point",
+   "set": "castle",
+   "say": "j",
+   "read": "serious",
+   "who": [
+    {
+     "id": "j",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "neutral"
+    },
+    {
+     "id": "p",
+     "x": 0.65,
+     "pose": "idle",
+     "feel": "neutral"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "In 1429, she helped break the siege of Orléans in just nine days.",
+   "map": "battlefield",
+   "do": "cheer",
+   "set": "field",
+   "say": "j",
+   "read": "excited",
+   "who": [
+    {
+     "id": "j",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "happy"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "She was captured a year later, but the French kept on winning.",
+   "map": "castle",
+   "do": "look",
+   "set": "castle",
+   "say": "p",
+   "read": "sad",
+   "who": [
+    {
+     "id": "p",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "sad"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "By 1453, England had lost almost everything in France except the port of Calais.",
+   "map": "battlefield",
+   "do": "shrug",
+   "set": "field",
+   "say": "e",
+   "read": "serious",
+   "who": [
+    {
+     "id": "e",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "sad"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  },
+  {
+   "line": "And English kings kept calling themselves King of France for almost 350 more years.",
+   "map": "castle",
+   "do": "sit",
+   "set": "castle",
+   "say": "e",
+   "read": "smug",
+   "who": [
+    {
+     "id": "e",
+     "x": 0.35,
+     "pose": "idle",
+     "feel": "smug"
+    }
+   ],
+   "acts": [],
+   "icon": "",
+   "props": []
+  }
+ ]
+}
