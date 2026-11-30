@@ -4,6 +4,7 @@
 // service is called: the script is the one given, pictures fall back to Loomy's painted sets.
 // SPEED=best keeps the asked quality (no step-down for the time budget); QUALITY=720 asks for 720p.
 //   SCRIPT=ww1.json OUT=out/ww1 CHARACTER=storyteller MOOD=tickingclock node makevideo.cjs
+// VOICE=af_heart picks the narrator voice.
 const { chromium } = require('playwright'); const fs = require('fs');
 const script = JSON.parse(fs.readFileSync('proof/' + (process.env.SCRIPT || 'ww1.json'), 'utf8'));
 const out = process.env.OUT || 'out/video';
@@ -43,6 +44,7 @@ const out = process.env.OUT || 'out/video';
   const f = p.frameLocator('#view-cartoon');
   if (process.env.CHARACTER) await f.locator('#character').selectOption(process.env.CHARACTER);
   if (process.env.MOOD) await f.locator('#mood').selectOption(process.env.MOOD);
+  if (process.env.VOICE) await f.locator('#voice').selectOption(process.env.VOICE);
   if (process.env.LOOK) await f.locator('#look').selectOption(process.env.LOOK);
   await f.locator('#topic').fill(script.title);
   const t0 = Date.now();
